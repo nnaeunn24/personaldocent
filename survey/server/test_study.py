@@ -1,0 +1,417 @@
+import itertools
+import json
+import os
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+from .http import handle
+from .storage import LocalStore
+from .study import GENERAL, GROUPS, ITEMS, PERSONALIZED, ROOT, StudyError, consent_version, generate_existing, presentations_for
+
+
+class SurveyTests(unittest.TestCase):
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, {
+            "SURVEY_DEV_DB": str(Path(tmp) / "test.sqlite"), "SURVEY_MODE": "development",
+            "SURVEY_HYBRID": "off", "SURVEY_CONTEXT_ADAPTATION": "off", "SURVEY_VERSION": "5",
+        }))
+        self.owner = "a" * 32
+        self.profile = {"why": "DISCOVERY", "what": "VISUAL", "how": "BASIC"}
+
+    def test_all_profiles_and_counterbalanced_groups(self):
+        expected = set(itertools.product(
+            GENERAL, ("DISCOVERY", "RELAXATION", "REFLECTION", "SOCIAL"),
+            ("VISUAL", "MEANING", "TECHNIQUE", "BACKGROUND"), ("BASIC", "ADVANCED"),
+        ))
+        self.assertEqual(set(PERSONALIZED), expected)
+        legacy = json.loads((ROOT / "server/personalized_docents_v1.4.json").read_text(encoding="utf-8"))
+        keys = lambda row: tuple(row[key] for key in ("artwork_id", "why", "what", "how", "docent_id"))
+        self.assertEqual({keys(row) for row in legacy}, {keys(row) for row in PERSONALIZED.values()})
+        self.assertTrue(all(row["version"] == "2.0.0" and "\n\n" in row["docent"]
+                            and row["character_count"] == len(row["docent"]) for row in PERSONALIZED.values()))
+        for group, order in GROUPS.items():
+            with patch("server.hybrid_adapter.generate") as model:
+                for artwork, why, what, how in expected:
+                    entries = presentations_for(group, {"why": why, "what": what, "how": how}, "")
+                    self.assertEqual(tuple((e["artwork_id"], e["condition"]) for e in entries), order)
+                    general = next(e for e in entries if e["condition"] == "general")
+                    self.assertEqual(general["docent_text"], GENERAL[general["artwork_id"]]["docent"])
+                    personal = next(e for e in entries if e["condition"] == "personalized")
+                    self.assertEqual(personal["docent_text"], PERSONALIZED[personal["artwork_id"], why, what, how]["docent"])
+                    self.assertEqual(personal["generation_api_calls"], 0)
+                    self.assertEqual(personal["generation_method"], "precomputed")
+                model.assert_not_called()
+
+    def test_context_path_and_fallback(self):
+        with patch.dict(os.environ, {"SURVEY_HYBRID": "on"}):
+            called = []
+
+            def generate(art, profile, context, reference):
+                called.append(reference)
+                return {"text": "가" * 239 + "\n\n" + "나" * 239, "model": "test", "calls": 1,
+                        "context_status": "grounded_angle"}
+
+            entries = presentations_for(1, self.profile, "테스트 맥락", generate=generate)
+            self.assertEqual(called, [PERSONALIZED["starry_night", *self.profile.values()]["docent"]])
+            self.assertEqual(entries[1]["generation_status"], "generated")
+            self.assertFalse(entries[1]["fallback_used"])
+            self.assertEqual(entries[1]["generation_api_calls"], 1)
+            self.assertEqual(entries[1]["context_status"], "grounded_angle")
+            for reason in ("invalid_structure", "quota", "timeout"):
+                entries = presentations_for(2, self.profile, "테스트 맥락",
+                                            generate=lambda *args: {"model": "test", "calls": 1, "failure": reason})
+                fallback = entries[0]
+                self.assertEqual(fallback["docent_text"], PERSONALIZED["bedroom", *self.profile.values()]["docent"])
+                self.assertEqual(fallback["docent_version"], "2.0.0")
+                self.assertEqual(fallback["generation_status"], "failed")
+                self.assertEqual(fallback["generation_method"], "fallback")
+                self.assertEqual(fallback["context_status"], "not_applied")
+                self.assertEqual(fallback["fallback_reason"], reason)
+                self.assertTrue(fallback["fallback_used"])
+
+    def test_adaptation_records_delivery_and_never_sends_pilot_or_research_context(self):
+        with patch.dict(os.environ, {"SURVEY_CONTEXT_ADAPTATION": "on"}):
+            reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+            with patch("server.study.generate_adaptation") as generate:
+                generate.return_value = {"text": reference, "calls": 1, "model": "test",
+                                         "context_status": "profile_only"}
+                unchanged = presentations_for(2, self.profile, "테스트 맥락")[0]
+                self.assertEqual(unchanged["generation_method"], "precomputed")
+                self.assertEqual(unchanged["context_status"], "profile_only")
+                self.assertFalse(unchanged["fallback_used"])
+                generate.return_value = {"calls": 1, "model": "test", "failure": "api_error",
+                                         "api_http_status": 503, "api_error_type": "ServerError"}
+                fallback = presentations_for(2, self.profile, "테스트 맥락")[0]
+                self.assertEqual(fallback["docent_text"], reference)
+                self.assertEqual(fallback["api_http_status"], 503)
+                self.assertEqual(fallback["api_error_type"], "ServerError")
+                generate.reset_mock()
+                for study_mode in ("pilot", "research"):
+                    with patch.dict(os.environ, {"SURVEY_MODE": study_mode, "SURVEY_HYBRID": "on"}):
+                        self.assertEqual(presentations_for(2, self.profile, "테스트 맥락")[0]["generation_api_calls"], 0)
+                generate.assert_not_called()
+
+    def test_adaptation_rejects_private_text_and_downgrades_copy(self):
+        from .context_adaptation import validate
+
+        reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+        context = "최근 이별을 경험했어요."
+        output = {"docent": reference, "context_status": "adapted",
+                  "adaptation_summary": "작품의 색에 집중합니다."}
+        result = validate(output, reference, context, "The Bedroom")
+        self.assertEqual(result["context_status"], "profile_only")
+        self.assertEqual(result["text"], reference)
+        for leak in (context, "sample@example.com"):
+            self.assertEqual(validate({**output, "adaptation_summary": leak}, reference, context,
+                                      "The Bedroom"), {"failure": "privacy"})
+
+    def test_hosted_modes_skip_context_even_with_both_generators_enabled(self):
+        for index, study_mode in enumerate(("pilot", "research"), 1):
+            owner = str(index) * 32
+            store = LocalStore(owner)
+            with (
+                self.subTest(mode=study_mode),
+                patch.dict(os.environ, {
+                    "SURVEY_MODE": study_mode, "SURVEY_CONSENT_VERSION": "approved-test",
+                    "SURVEY_CONTEXT_ADAPTATION": "on", "SURVEY_HYBRID": "on",
+                }),
+                patch("server.http.HostedStore", return_value=store),
+                patch("server.study.generate_adaptation") as adaptation,
+                patch("server.study.generate_existing") as hybrid,
+            ):
+                opened = handle({"action": "start"}, "Bearer test")
+                self.assertFalse(opened["contextEnabled"])
+                opened = handle({"action": "consent", "revision": opened["revision"], "consent": True,
+                                 "consentVersion": consent_version()}, "Bearer test")
+                draft = {**opened["draft"], "consent": True, "profile": self.profile, "step": "how"}
+                with self.assertRaises(StudyError):
+                    handle({"action": "save", "revision": opened["revision"], "draft": {**draft, "step": "context"}}, "Bearer test")
+                result = handle({"action": "prepare", "revision": opened["revision"], "draft": draft,
+                                 "context": "외부로 전송하면 안 되는 입력"}, "Bearer test")
+                self.assertEqual(result["draft"]["step"], "viewA")
+                self.assertFalse(result["contextUsed"])
+                self.assertNotIn("personalizedLabel", result)
+                snapshot = store.operation("get")
+                personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
+                self.assertEqual(personal["generation_api_calls"], 0)
+                self.assertEqual(personal["docent_version"], "2.0.0")
+                self.assertNotIn("context_signature", personal)
+                self.assertNotIn("외부로 전송하면 안 되는 입력", str(snapshot))
+                adaptation.assert_not_called()
+                hybrid.assert_not_called()
+
+    def test_block_assignment_concurrent_and_stable(self):
+        owners = [f"{i:032d}" for i in range(8)]
+        with ThreadPoolExecutor(max_workers=4) as workers:
+            list(workers.map(lambda owner: handle({"session": owner, "action": "start"}, ""), owners))
+        results = [LocalStore(owner).operation("get")["group_id"] for owner in owners]
+        self.assertTrue(all(results.count(group) == 2 for group in GROUPS))
+        self.assertEqual(LocalStore(owners[0]).operation("start")["group_id"], results[0])
+
+    def test_hosted_requests_never_use_sqlite(self):
+        with patch("server.http.LocalStore") as local:
+            with self.assertRaises(StudyError) as mismatch:
+                handle({"action": "start", "mode": "pilot", "session": self.owner}, "")
+            self.assertEqual(mismatch.exception.status, 503)
+            for study_mode in ("pilot", "research"):
+                with self.subTest(mode=study_mode), patch.dict(os.environ, {
+                    "SURVEY_MODE": study_mode, "SURVEY_CONSENT_VERSION": "approved-test",
+                    "SURVEY_SUPABASE_URL": "", "SURVEY_SUPABASE_SERVICE_ROLE_KEY": "",
+                }):
+                    with self.assertRaises(StudyError) as disconnected:
+                        handle({"action": "start", "mode": study_mode, "session": self.owner}, "")
+                    self.assertEqual(disconnected.exception.status, 503)
+            local.assert_not_called()
+
+    def test_version_six_context_stays_private_and_preserves_fallback_snapshot(self):
+        context = "  가상의 방문자는 조용한 저녁을 떠올립니다. "
+        env = {
+            "SURVEY_MODE": "pilot", "SURVEY_VERSION": "6", "SURVEY_CONSENT_VERSION": "dev-3",
+            "SURVEY_CONTEXT_ADAPTATION": "on", "GEMINI_API_KEY": "synthetic-only",
+            "SURVEY_CONTEXT_APPROVED_CONSENT_VERSION": "dev-3",
+            "SURVEY_CONTEXT_RETENTION": "test", "SURVEY_CONTEXT_ACCESS": "test",
+            "SURVEY_CONTEXT_PROVIDER_TERMS": "test",
+        }
+        with (
+            patch.dict(os.environ, env),
+            patch("server.http.HostedStore") as hosted,
+            patch("server.study.generate_adaptation", return_value={
+                "model": "test", "calls": 1, "failure": "quota",
+            }) as generate,
+        ):
+            row = {
+                "group_id": 1, "revision": 2, "presentations": [], "status": "in_progress",
+                "draft": {"step": "context", "consent": True, "consent_version": "dev-3",
+                          "profile": {}, "ratings": {"A": {}, "B": {}}, "timings": {"A": {}, "B": {}}},
+            }
+            store = hosted.return_value
+
+            def operation(action, **payload):
+                if action == "get":
+                    return row
+                if action == "claim_prepare":
+                    return {"claimed": True}
+                if action == "prepare":
+                    return {**row, **payload, "revision": 3}
+                return {**row, **payload, "revision": row["revision"] + 1}
+
+            store.operation.side_effect = operation
+            requested = {"action": "prepare", "revision": 2, "context": context,
+                         "draft": {**row["draft"], "profile": self.profile}}
+            with patch.dict(os.environ, {"SURVEY_CONTEXT_PROVIDER_TERMS": ""}):
+                with self.assertRaises(StudyError) as disabled:
+                    handle(requested, "Bearer test")
+                self.assertEqual(disabled.exception.status, 503)
+                hosted.assert_not_called()
+            skipped = handle({**requested, "context": ""}, "Bearer test")
+            self.assertFalse(skipped["contextUsed"])
+            self.assertIsNone(store.operation.call_args.kwargs["context_text"])
+            generate.assert_not_called()
+            result = handle(requested, "Bearer test")
+            self.assertTrue(result["contextUsed"])
+            self.assertNotIn(context, str(result))
+            prepared = store.operation.call_args.kwargs
+            self.assertEqual(prepared["context_text"], context)
+            personal = next(item for item in prepared["presentations"] if item["condition"] == "personalized")
+            self.assertEqual(personal["docent_version"], "2.0.0")
+            self.assertTrue(personal["fallback_used"])
+            self.assertEqual(personal["fallback_reason"], "quota")
+            self.assertEqual(personal["generation_api_calls"], 1)
+            row.update(prepared)
+            handle(requested, "Bearer test")
+            generate.assert_called_once()
+
+    def test_replaying_a_lost_save_acknowledgement_does_not_advance_revision(self):
+        opened = handle({"action": "start", "session": self.owner}, "")
+        opened = handle({"action": "consent", "session": self.owner, "revision": opened["revision"],
+                         "consent": True, "consentVersion": consent_version()}, "")
+        first = {"action": "save", "session": self.owner, "revision": opened["revision"],
+                 "draft": {**opened["draft"], "step": "what"}}
+        saved = handle(first, "")
+        self.assertEqual(handle(first, ""), saved)
+        changed = {**first, "draft": {**first["draft"], "step": "how"}}
+        with self.assertRaises(StudyError) as conflict:
+            handle(changed, "")
+        self.assertEqual(conflict.exception.status, 409)
+        handle({**changed, "revision": saved["revision"]}, "")
+        with self.assertRaises(StudyError) as stale:
+            handle(first, "")
+        self.assertEqual(stale.exception.status, 409)
+
+    def test_consent_requires_current_version_and_preserves_server_timestamp(self):
+        def request(action, **values):
+            return handle({"session": self.owner, "action": action, **values}, "")
+
+        with self.assertRaises(StudyError):
+            request("start", consentVersion="stale")
+        with self.assertRaises(StudyError) as unopened:
+            LocalStore(self.owner).operation("get")
+        self.assertEqual(unopened.exception.status, 404)
+        opened = request("start", consentVersion=consent_version())
+        self.assertFalse(opened["draft"]["consent"])
+        with self.assertRaises(StudyError):
+            request("save", revision=opened["revision"], draft={**opened["draft"], "step": "why", "consent": True})
+        with self.assertRaises(StudyError):
+            request("consent", revision=opened["revision"], consent=False, consentVersion=consent_version())
+        values = dict(revision=opened["revision"], consent=True, consentVersion=consent_version())
+        agreed = request("consent", **values, consent_at="client supplied")
+        self.assertEqual(agreed["draft"]["step"], "why")
+        timestamp = agreed["draft"]["consent_at"]
+        self.assertNotEqual(timestamp, "client supplied")
+        self.assertEqual(request("consent", **values), agreed)
+        draft = {**agreed["draft"], "step": "what", "consent_version": "client", "consent_at": "client"}
+        with patch.dict(os.environ, {"SURVEY_CONSENT_VERSION": "dev-later"}):
+            saved = request("save", revision=agreed["revision"], draft=draft)
+        self.assertEqual(saved["draft"]["consent_version"], values["consentVersion"])
+        self.assertEqual(saved["draft"]["consent_at"], timestamp)
+
+    def test_research_rejects_unapproved_consent(self):
+        for version in ("", "dev-2", " DEV-2 "):
+            with self.subTest(version=version), patch.dict(os.environ, {
+                "SURVEY_MODE": "research", "SURVEY_CONSENT_VERSION": version,
+            }), patch("server.http.HostedStore") as hosted:
+                with self.assertRaises(StudyError) as blocked:
+                    handle({"action": "start"}, "Bearer test")
+                self.assertEqual(blocked.exception.status, 503)
+                hosted.assert_not_called()
+
+    def test_hybrid_paragraph_validation_and_one_call_budget(self):
+        if not (ROOT.parent / "adaptive_generation.py").exists():
+            self.skipTest("The development-only Hybrid experiment is outside the pilot release tree.")
+        with patch.object(sys, "path", [str(ROOT.parent), *sys.path]):
+            from adaptive_generation import prepare_hybrid
+            from generator import CALL_OBSERVER
+
+            facts, _ = prepare_hybrid("The Bedroom", "VISUAL")
+            first, second = facts["core_ids"][:2]
+            line = "푸른 벽과 짙은 색의 가구를 차례로 살펴보면 작은 방 안에 시선이 머무는 지점이 달라집니다."
+            rows = [{"text": line, "cu_ids": [uid]} for uid in [first, second] * 5]
+            output = {"paragraphs": [rows[:5], rows[5:]], "context_status": "grounded_angle",
+                      "context_cu_ids": [first], "relation_ids": [],
+                      "lens": {"entry": "벽", "emphasis": "색", "sequence": "벽에서 가구로"}}
+            reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+
+            def stage(model, name, values, temperature, **kwargs):
+                self.assertEqual(kwargs["max_attempts"], 1)
+                self.assertEqual(values["reviewed_v2_reference"], reference)
+                self.assertIn("BED_01", values["description"])
+                self.assertEqual(values["visitor_context"], "새로운 시작을 앞두고 있어요.")
+                CALL_OBSERVER.get()({})
+                return output, "", {}
+
+            with patch("adaptive_generation.stage", side_effect=stage):
+                accepted = generate_existing("bedroom", self.profile, "새로운 시작을 앞두고 있어요.", reference)
+                self.assertEqual(accepted["calls"], 1)
+                self.assertEqual(len(accepted["text"].split("\n\n")), 2)
+                rows[0]["text"] = "푸른 벽과 가구에 시선이 머문다."
+                rejected = generate_existing("bedroom", self.profile, "새로운 시작을 앞두고 있어요.", reference)
+                self.assertEqual(rejected["failure"], "invalid_structure")
+                self.assertEqual(rejected["validation_issue"], "Plain narrative ending")
+
+    def test_private_draft_progress_idempotence_and_rating_validation(self):
+        def request(action, **values):
+            return handle({"session": self.owner, "action": action, **values}, "")
+
+        opened = request("start")
+        opened = request("consent", revision=opened["revision"], consent=True, consentVersion=consent_version())
+        draft = opened["draft"]
+        draft.update(consent=True, step="context", profile=self.profile, pre={
+            "art_interest": 4, "museum_visit_frequency": "1-2", "docent_experience": "yes",
+            "bedroom_familiarity": "no", "starry_night_familiarity": "unsure",
+        })
+        opened = request("prepare", revision=opened["revision"], draft=draft, context="기록되지 않을 입력")
+        self.assertNotIn("pre", opened["draft"])
+        self.assertEqual(set(opened["presentations"][0]), {"explanation_label", "artwork_id", "docent_text"})
+        self.assertNotIn("기록되지 않을 입력", str(LocalStore(self.owner).operation("get")))
+        self.assertEqual(request("start")["presentations"], opened["presentations"])
+        draft = opened["draft"]
+        self.assertNotIn("personalizedLabel", opened)
+        draft.update(step="final", preferred="A", reason="")
+        saved = request("save", revision=opened["revision"], draft=draft)
+        with self.assertRaises(StudyError):
+            request("reveal", revision=saved["revision"], draft=draft)
+        draft["ratings"] = {letter: dict.fromkeys(ITEMS, 6) for letter in "AB"}
+        with self.assertRaises(StudyError):
+            request("finish", revision=saved["revision"], serviceIntent=7)
+        revealed = request("reveal", revision=saved["revision"], draft=draft)
+        row = LocalStore(self.owner).operation("get")
+        expected = next(item["explanation_label"] for item in row["presentations"] if item["condition"] == "personalized")
+        self.assertEqual(revealed["personalizedLabel"], expected)
+        self.assertEqual(request("start"), revealed)
+        changed = {**draft, "preferred": "B", "step": "rateB"}
+        for action in ("save", "prepare", "reveal"):
+            with self.assertRaises(StudyError):
+                request(action, revision=revealed["revision"], draft=changed)
+        for invalid in (None, True, 0, 8):
+            with self.assertRaises(StudyError):
+                request("finish", revision=revealed["revision"], serviceIntent=invalid)
+        finished = request("finish", revision=revealed["revision"], serviceIntent=7, draft=changed)
+        self.assertTrue(finished["completed"])
+        self.assertEqual(finished["surveyVersion"], "5")
+        self.assertEqual(finished["draft"]["preferred"], "A")
+        self.assertEqual(finished["draft"]["reason"], "")
+        draft["reason"] = "중복 저장"
+        self.assertEqual(request("finish", revision=1, serviceIntent=1, draft=draft), finished)
+        self.assertEqual(LocalStore(self.owner).operation("get")["service_intent"], 7)
+        isolated = handle({"session": "b" * 32, "action": "start"}, "")
+        self.assertFalse(isolated["completed"])
+        self.assertEqual(isolated["presentations"], [])
+
+    def test_each_group_reveals_only_its_personalized_label(self):
+        for group, conditions in GROUPS.items():
+            with self.subTest(group=group), patch("server.storage.next_block", return_value=[group]):
+                owner = str(group) * 32
+
+                def request(action, **values):
+                    return handle({"session": owner, "action": action, **values}, "")
+
+                opened = request("start")
+                opened = request("consent", revision=opened["revision"], consent=True, consentVersion=consent_version())
+                draft = {**opened["draft"], "consent": True, "step": "context", "profile": self.profile}
+                prepared = request("prepare", revision=opened["revision"], draft=draft)
+                draft = {**prepared["draft"], "step": "final", "preferred": "similar",
+                         "ratings": {letter: dict.fromkeys(ITEMS, 5) for letter in "AB"}}
+                saved = request("save", revision=prepared["revision"], draft=draft)
+                self.assertNotIn("personalizedLabel", saved)
+                revealed = request("reveal", revision=saved["revision"], draft=draft)
+                expected = "A" if conditions[0][1] == "personalized" else "B"
+                self.assertEqual(revealed["personalizedLabel"], expected)
+
+    def test_revisit_and_confirmed_profile_edit_preserve_general_evaluation(self):
+        def request(action, **values):
+            return handle({"session": self.owner, "action": action, **values}, "")
+
+        initial = request("start")
+        initial = request("consent", revision=initial["revision"], consent=True, consentVersion=consent_version())
+        draft = {**initial["draft"], "consent": True, "step": "context", "profile": self.profile}
+        with patch("server.http.presentations_for", wraps=presentations_for) as generate:
+            first = request("prepare", revision=initial["revision"], draft=draft, context="개인 감상")
+            draft = first["draft"]
+            draft["ratings"] = {letter: dict.fromkeys(ITEMS, 6) for letter in "AB"}
+            draft.update(preferred="B", reason="평가")
+            revisit = request("prepare", revision=first["revision"], draft=draft, context="개인 감상")
+            self.assertEqual(generate.call_count, 1)
+            self.assertEqual(revisit["presentations"], first["presentations"])
+            self.assertEqual(revisit["draft"]["ratings"], draft["ratings"])
+            revised = {**revisit["draft"], "profile": {**self.profile, "how": "ADVANCED"}}
+            self.assertTrue(request("prepare", revision=revisit["revision"], draft=revised, context="개인 감상")["confirmationRequired"])
+            self.assertEqual(generate.call_count, 1)
+            changed = request("prepare", revision=revisit["revision"], draft=revised, context="개인 감상", confirmChange=True)
+            self.assertEqual(generate.call_count, 2)
+        saved = LocalStore(self.owner).operation("get")
+        general = next(item for item in saved["presentations"] if item["condition"] == "general")
+        letter = general["explanation_label"]
+        personal = "B" if letter == "A" else "A"
+        self.assertEqual(changed["draft"]["ratings"][letter], draft["ratings"][letter])
+        self.assertEqual(changed["draft"]["ratings"][personal], {})
+        self.assertEqual(changed["draft"]["preferred"], "")
+        self.assertEqual(changed["draft"]["reason"], "")
+        self.assertEqual(changed["presentations"][general["presentation_order"] - 1],
+                         first["presentations"][general["presentation_order"] - 1])
+        self.assertEqual([item["artwork_id"] for item in changed["presentations"]],
+                         [item["artwork_id"] for item in first["presentations"]])

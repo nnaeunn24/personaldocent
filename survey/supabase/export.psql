@@ -1,0 +1,2 @@
+\copy (select * from public.survey_export_long where study_mode = 'research' and (status = 'completed' or evaluation_locked_at is not null) order by participant_id, presentation_order) to 'survey_long.csv' with (format csv, header true, encoding 'UTF8')
+\copy (select * from public.survey_export_wide where study_mode = 'research' and (status = 'completed' or evaluation_locked_at is not null) order by participant_id) to 'survey_wide.csv' with (format csv, header true, encoding 'UTF8')

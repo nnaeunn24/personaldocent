@@ -1,0 +1,125 @@
+begin;
+
+-- Keep evaluation snapshots in sync when a confirmed profile edit replaces a docent.
+create or replace function public.survey_session(p_owner uuid, p_version text, p_mode text, p_action text, p_payload jsonb)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  participant public.participants%rowtype;
+  block smallint[];
+  d jsonb;
+  shown jsonb;
+  scores jsonb;
+  timing jsonb;
+begin
+  if p_action = 'start' then
+    insert into public.experiment_assignments(survey_version, study_mode)
+    values (p_version, p_mode) on conflict do nothing;
+    select remaining into block from public.experiment_assignments
+      where survey_version = p_version and study_mode = p_mode for update;
+  end if;
+  select * into participant from public.participants
+    where anonymous_auth_id = p_owner and survey_version = p_version and study_mode = p_mode for update;
+  if not found then
+    if p_action <> 'start' then return null; end if;
+    if cardinality(block) = 0 then
+      select array_agg(n::smallint order by random()) into block from generate_series(1,4) as g(n);
+    end if;
+    insert into public.participants(anonymous_auth_id, survey_version, study_mode, group_id, draft)
+    values (p_owner, p_version, p_mode, block[1], p_payload->'draft') returning * into participant;
+    update public.experiment_assignments set remaining = coalesce(block[2:4], '{}')
+      where survey_version = p_version and study_mode = p_mode;
+  elsif p_action in ('save','prepare','finish') and participant.status <> 'completed' then
+    if participant.revision <> (p_payload->>'revision')::integer then
+      return '{"conflict":true}'::jsonb;
+    end if;
+    d := p_payload->'draft';
+    update public.participants set
+      draft = d, revision = revision + 1,
+      consent_given = (d->>'consent')::boolean, consent_version = d->>'consent_version',
+      art_interest = (d->'pre'->>'art_interest')::smallint,
+      museum_visit_frequency = d->'pre'->>'museum_visit_frequency',
+      docent_experience = d->'pre'->>'docent_experience',
+      bedroom_familiarity = d->'pre'->>'bedroom_familiarity',
+      starry_night_familiarity = d->'pre'->>'starry_night_familiarity',
+      why = d->'profile'->>'why', what = d->'profile'->>'what', how = d->'profile'->>'how',
+      context_used = case when p_action = 'prepare' then (p_payload->>'context_used')::boolean else context_used end,
+      presentations = case when p_action = 'prepare' then p_payload->'presentations' else presentations end,
+      status = case when p_action = 'finish' then 'completed' else status end,
+      completed_at = case when p_action = 'finish' then now() else completed_at end,
+      total_duration_seconds = case when p_action = 'finish' then extract(epoch from now() - started_at) else total_duration_seconds end
+    where participant_id = participant.participant_id returning * into participant;
+    for shown in select value from jsonb_array_elements(participant.presentations) loop
+      scores := d->'ratings'->(shown->>'explanation_label');
+      timing := d->'timings'->(shown->>'explanation_label');
+      insert into public.evaluations (
+        participant_id, presentation_order, explanation_label, artwork_id, condition, docent_id,
+        docent_version, docent_text, docent_character_count, generation_method, generation_model,
+        generation_status, fallback_used, generation_latency_ms,
+        pp1,pp2,pp3,pu1,pu2,pu3,con1,con2,con3,sat1,sat2,sat3,int1,int2,int3,
+        viewing_duration_seconds, evaluation_duration_seconds, submitted_at
+      ) values (
+        participant.participant_id, (shown->>'presentation_order')::smallint, shown->>'explanation_label',
+        shown->>'artwork_id', shown->>'condition', shown->>'docent_id', shown->>'docent_version',
+        shown->>'docent_text', (shown->>'docent_character_count')::int, shown->>'generation_method',
+        shown->>'generation_model', shown->>'generation_status', (shown->>'fallback_used')::boolean,
+        (shown->>'generation_latency_ms')::int,
+        (scores->>'PP1')::smallint,(scores->>'PP2')::smallint,(scores->>'PP3')::smallint,
+        (scores->>'PU1')::smallint,(scores->>'PU2')::smallint,(scores->>'PU3')::smallint,
+        (scores->>'CON1')::smallint,(scores->>'CON2')::smallint,(scores->>'CON3')::smallint,
+        (scores->>'SAT1')::smallint,(scores->>'SAT2')::smallint,(scores->>'SAT3')::smallint,
+        (scores->>'INT1')::smallint,(scores->>'INT2')::smallint,(scores->>'INT3')::smallint,
+        case when timing ? 'view_ended' and timing ? 'view_started'
+          then greatest(0, ((timing->>'view_ended')::numeric - (timing->>'view_started')::numeric) / 1000) end,
+        case when timing ? 'rating_ended' and timing ? 'rating_started'
+          then greatest(0, ((timing->>'rating_ended')::numeric - (timing->>'rating_started')::numeric) / 1000) end,
+        case when p_action = 'finish' then now() end
+      ) on conflict (participant_id, presentation_order) do update set
+        docent_id=excluded.docent_id,
+        docent_version=excluded.docent_version,
+        docent_text=excluded.docent_text,
+        docent_character_count=excluded.docent_character_count,
+        generation_method=excluded.generation_method,
+        generation_model=excluded.generation_model,
+        generation_status=excluded.generation_status,
+        fallback_used=excluded.fallback_used,
+        generation_latency_ms=excluded.generation_latency_ms,
+        pp1=excluded.pp1,pp2=excluded.pp2,pp3=excluded.pp3,pu1=excluded.pu1,pu2=excluded.pu2,pu3=excluded.pu3,
+        con1=excluded.con1,con2=excluded.con2,con3=excluded.con3,sat1=excluded.sat1,sat2=excluded.sat2,sat3=excluded.sat3,
+        int1=excluded.int1,int2=excluded.int2,int3=excluded.int3,
+        viewing_duration_seconds=excluded.viewing_duration_seconds,evaluation_duration_seconds=excluded.evaluation_duration_seconds,
+        submitted_at=excluded.submitted_at;
+    end loop;
+    if p_action = 'finish' then
+      insert into public.final_comparisons(participant_id, preferred_explanation, preferred_condition, preference_reason)
+      select participant.participant_id, d->>'preferred', (
+        select value->>'condition' from jsonb_array_elements(participant.presentations)
+          where value->>'explanation_label' = d->>'preferred'
+      ), d->>'reason';
+    end if;
+  end if;
+  return to_jsonb(participant);
+end;
+$$;
+
+-- The wide view reads these means and retains legacy columns.
+create or replace view public.survey_export_long with (security_invoker = true) as
+select
+  p.survey_version, p.study_mode, p.group_id, p.status, p.consent_given, p.consent_version,
+  p.art_interest, p.museum_visit_frequency, p.docent_experience, p.bedroom_familiarity,
+  p.starry_night_familiarity, p.why, p.what, p.how, p.context_used,
+  p.started_at, p.completed_at, p.total_duration_seconds,
+  e.*, f.preferred_explanation, f.preferred_condition, f.preference_reason,
+  (e.pp1 + e.pp2 + e.pp3) / 3.0 as pp_mean,
+  case when p.survey_version = '3' then (e.pu1 + e.pu3) / 2.0
+       else (e.pu1 + e.pu2 + e.pu3) / 3.0 end as pu_mean,
+  case when p.survey_version = '3' then (e.con1 + e.con2) / 2.0
+       else (e.con1 + e.con2 + e.con3) / 3.0 end as con_mean,
+  case when p.survey_version = '3' then (e.sat1 + e.sat2) / 2.0
+       else (e.sat1 + e.sat2 + e.sat3) / 3.0 end as sat_mean,
+  case when p.survey_version = '3' then (e.int1 + e.int3) / 2.0
+       else (e.int1 + e.int2 + e.int3) / 3.0 end as int_mean
+from public.evaluations e
+join public.participants p using (participant_id)
+left join public.final_comparisons f using (participant_id);
+
+commit;

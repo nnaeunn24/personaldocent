@@ -1,0 +1,1625 @@
+[
+  {
+    "docent_id": "bedroom_DISCOVERY_VISUAL_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "푸른 벽 안에 남은 연보라의 단서",
+    "docent": "《아를의 침실》에서 가장 넓은 색을 차지하는 벽을 살펴보세요. 지금은 파란색에 가깝지만 처음 완성되었을 때는 연보라색이었습니다. 문 역시 보라 계열이었지요. 오랜 세월에 걸쳐 물감의 색이 변하면서 우리가 보는 침실의 색채도 달라졌습니다.\n\n오른쪽에는 노란 침대와 붉은 이불이 놓여 있습니다. 왼쪽과 안쪽의 의자에도 침대와 비슷한 노란색이 반복되고, 방 안쪽에는 녹색 창이 자리합니다. 넓은 벽의 색과 작은 가구의 색이 서로 어우러지면서 방 전체의 인상을 만듭니다.\n\n푸른 벽 대신 연보라색 벽을 떠올려 보면 노란 가구가 지금과는 또 다른 빛깔로 다가옵니다. 같은 침대와 의자라도 주변의 색에 따라 느낌이 달라지는 것이지요. 익숙한 그림 속에 처음 그려졌을 때의 또 다른 색채 풍경이 숨어 있다는 점이 이 작품의 흥미로운 매력입니다. 특히 벽과 문은 화면의 넓은 부분을 차지하기 때문에 작은 물건의 색이 바뀌었을 때보다 방 전체의 분위기에 큰 영향을 줍니다.",
+    "character_count": 479,
+    "selected_unit_ids": [
+      "BED_CU_004",
+      "BED_CU_005",
+      "BED_CU_007",
+      "BED_CU_010",
+      "BED_CU_026",
+      "BED_CU_027"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_018",
+      "BED_REL_019",
+      "BED_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_VISUAL_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "푸른 벽 안에 남은 연보라의 단서",
+    "docent": "벽과 문은 지금 나란히 푸른 계열로 읽히지만, 처음에는 벽이 연보라, 문이 라일락색이었습니다. 미술관의 조사도 두 부분이 원래 보라 계열이었다고 설명합니다. 색이 달라진 자리를 벽에서 바닥으로 옮겨 보면 변화가 한층 또렷해집니다.\n\n처음의 붉은 타일과 달리 암스테르담 초판의 현재 바닥에는 분홍에서 보라에 이르는 색과 녹색 선이 보입니다. 현재 노란 침대는 푸른 벽과 분홍빛이 도는 바닥 사이에서 두드러집니다. 처음의 색을 떠올리면 아래에는 붉은 타일, 위에는 연보라 벽이 놓였고 노란 가구와 선홍 이불이 그 사이를 차지합니다. 달라진 것은 벽의 색만이 아닙니다.\n\n가장 넓은 두 면과 그 사이에 놓인 가구의 관계가 달라지면서, 방 전체에서 어느 색이 먼저 두드러지는지도 다르게 경험할 수 있습니다. 노란 침대는 그대로 눈에 두고 그것을 둘러싼 벽과 바닥만 바꾸어 떠올려도, 방의 온도가 달라진 듯합니다. 특히 노란 가구와 보라 계열의 벽이 이루었던 관계를 떠올려 볼 만합니다.",
+    "character_count": 491,
+    "selected_unit_ids": [
+      "BED_CU_004",
+      "BED_CU_005",
+      "BED_CU_007",
+      "BED_CU_010",
+      "BED_CU_026",
+      "BED_CU_029"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_019",
+      "BED_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_MEANING_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "밝은 색으로 제안한 휴식",
+    "docent": "오른쪽에 넓게 놓인 노란 침대와 그 위의 붉은 이불부터 눈에 들어옵니다. 고흐는 이렇게 선명한 색으로 휴식이나 잠을 표현하고자 했습니다. 침대 틀과 의자에는 버터처럼 밝은 노랑을, 이불에는 선홍색을 선택했습니다. 색을 차분하게 낮출 법한 주제에 오히려 밝은 빛깔을 골랐지요.\n\n그가 함께 바꾼 것은 물건을 그리는 방식입니다. 침대의 넓은 판에는 그 구조를 알아볼 만큼의 선이 남고, 이불도 붉은 면 하나로 금방 눈에 들어옵니다. 덕분에 눈은 물건의 잔무늬를 헤아릴 필요 없이 방에 놓인 가구와 침구를 한눈에 받아들입니다.\n\n화면의 색이 강하다고 느껴져도, 사물 하나하나가 어디에 놓였는지는 쉽게 읽힙니다. 이 침실에서 고흐가 그려 보려 한 쉼에는 그런 단순함이 있습니다. 노랑과 빨강 사이에 어떤 고요함이 있을 수 있는지, 그가 침대와 이불을 고른 방식에서 느껴집니다. 이처럼 밝은 색과 간결한 형태는 서로 다른 방식으로 같은 주제를 표현합니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_003",
+      "BED_CU_005",
+      "BED_CU_007"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_MEANING_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "밝은 색으로 제안한 휴식",
+    "docent": "고흐는 조용한 방을 묘사하는 데 그치지 않고 색채 자체로 휴식을 표현하고자 했습니다. 그는 사물의 형태를 단순화하고 색채를 중심으로 구성해 보는 사람의 상상력도 쉬게 하고자 했습니다. 서로 대비되는 색의 조합은 이러한 구상의 중요한 요소였습니다.\n\n서로를 또렷하게 보이게 하는 보색의 관계는 고흐가 구상한 주황색 화장대와 파란 세숫대야의 조합에서 읽을 수 있습니다. 주황색과 파란색이 맞닿은 화장대는 복잡한 장식 없이도 뚜렷한 존재감을 얻습니다. 색은 서로를 돋보이게 하고 형태는 한눈에 들어오게 정리됩니다. 이 침실에서 쉼은 선명한 색과 간결한 형태가 어우러지는 모습으로 표현됩니다.\n\n휴식을 표현하기 위해 색을 흐리게 만드는 대신, 서로 다른 색을 적극적으로 활용한 것이 흥미롭습니다. 이러한 색채 구상은 이러한 대비가 고흐의 표현 의도에서 중요한 역할을 했음을 보여 줍니다. 화장대처럼 작은 물건까지 그 구상의 일부로 살펴보면, 밝은 색으로 쉼을 표현한다는 발상이 한층 구체적으로 다가옵니다.",
+    "character_count": 502,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_003",
+      "BED_CU_009",
+      "BED_CU_012"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_001",
+      "BED_REL_004",
+      "BED_REL_005"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_TECHNIQUE_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "붉은 바닥을 읽는 안료의 층",
+    "docent": "침대 앞 바닥을 보면 분홍빛과 보랏빛 사이로 녹색 선이 보입니다. 그러나 처음 그려졌을 때 이 바닥은 붉은 타일을 표현한 것이었습니다. 작품의 재료 조사 결과, 첫 번째 침실의 바닥은 옅은 황갈색 물감 위에 붉은 물감을 덧칠해 만든 것입니다. 한 가지 색처럼 보이는 바닥도 여러 물감이 겹쳐 만들어진 부분입니다.\n\n그 재료들은 시간이 지나며 저마다 다르게 변했고, 붓자국과 물감이 일부 떨어져 나간 자리도 오늘 보이는 모습에 영향을 주었습니다. 처음 표현하려 했던 붉은 타일과 현재의 바닥을 비교하면, 물감이 시간이 지나며 달라질 수 있다는 점을 발견하게 됩니다.\n\n지금 침대 다리 아래에 보이는 분홍과 보라는 그 위에 시간이 더해진 결과입니다. 이 바닥을 한번 훑어보는 것만으로도 그림이 만들어진 때와 우리가 보는 때 사이의 거리를 느낄 수 있습니다. 바닥의 녹색 선 사이에는 붓질과 물감의 상태에 따라 달라진 색의 흔적도 남아 있습니다.",
+    "character_count": 470,
+    "selected_unit_ids": [
+      "BED_CU_004",
+      "BED_CU_029",
+      "BED_CU_030",
+      "BED_CU_031"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_021",
+      "BED_REL_022"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_TECHNIQUE_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "붉은 바닥을 읽는 안료의 층",
+    "docent": "침대 앞의 바닥에는 제작 순서와 변색의 흔적이 겹쳐 있습니다. 고흐가 처음 표현하려 했던 것은 붉은 타일이었습니다. 시카고 미술관의 재료 조사는 완성된 색뿐 아니라 그 아래에 놓인 물감층까지 살펴봅니다. 초판에서는 먼저 담황갈색 바탕층을 두고, 그 위에 여러 붉은 안료가 들어간 층을 올렸습니다.\n\n붉은색이라는 하나의 인상을 만들기 위해 서로 다른 안료를 사용한 것입니다. 붉은 안료마다 변하는 속도가 달라 오늘날 바닥에는 분홍과 보라의 다양한 빛깔이 남아 있습니다. 시카고 미술관은 붓질의 차이와 일부 물감의 손실도 바닥의 현재 상태를 설명하는 요소로 듭니다.\n\n녹색 선이 남은 지금의 바닥은 그 과정을 거친 표면입니다. 현재의 색을 해석할 때는 처음 칠한 재료와 이후 표면에 일어난 변화를 함께 고려해야 합니다. 처음의 붉은 타일과 지금의 바닥을 함께 떠올리면, 여러 겹의 물감에 시간이 남긴 흔적이 더욱 선명하게 다가옵니다.",
+    "character_count": 464,
+    "selected_unit_ids": [
+      "BED_CU_004",
+      "BED_CU_029",
+      "BED_CU_030",
+      "BED_CU_031"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_021",
+      "BED_REL_022"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_BACKGROUND_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "암스테르담 초판이 두 번째 그림을 낳기까지",
+    "docent": "이 그림과 같은 크기로 그린 침실이 시카고에도 있습니다. 두 그림의 관계를 알려면 1888년 아를의 노란 집부터 살펴봐야 합니다. 고흐는 그 집에 마련한 자기 침실을 그렸고, 그때 완성한 첫 그림이 지금 보고 있는 암스테르담의 소장품입니다.\n\n그해 노란 집에 물이 들어오면서 이 캔버스도 손상을 입었습니다. 나중에 고흐가 그림을 보강하고 싶어 하자, 동생 테오는 그 작업을 하기 전에 같은 그림을 한 장 더 그려 두자고 제안했습니다. 고흐는 1889년 9월 초에 침실을 다시 그렸고, 그 두 번째 그림이 시카고 미술관에 있습니다.\n\n같은 방을 다시 그리게 된 계기는 손상된 첫 작품을 어떻게 보강할지 고민하던 고흐와 테오의 대화였습니다. 뒤에 만든 작품의 크기는 같지만, 처음 그린 그림과는 별개의 캔버스입니다. 지금 보는 침실은 그 이야기의 출발점이 된 첫 번째 그림입니다. 두 그림의 비슷한 침대와 가구에는 그렇게 연결된 제작의 사연이 있습니다.",
+    "character_count": 475,
+    "selected_unit_ids": [
+      "BED_CU_032",
+      "BED_CU_040",
+      "BED_CU_041",
+      "BED_CU_042"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_030",
+      "BED_REL_031"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_DISCOVERY_BACKGROUND_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "DISCOVERY",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "암스테르담 초판이 두 번째 그림을 낳기까지",
+    "docent": "암스테르담과 시카고에 있는 두 침실은 같은 방의 모습을 전하지만 제작 시점과 계기가 다릅니다. 첫 그림은 1888년 아를의 노란 집에서 고흐가 자기 방을 그린 것입니다. 그해 뒤이어 노란 집이 침수되면서 첫 번째 작품을 포함한 캔버스 일부가 손상됐습니다. 생레미에 있던 고흐는 테오에게 이 첫 번째 작품을 배접해 달라고 부탁했습니다.\n\n배접은 캔버스 뒤에 천을 덧대 지지체를 보강하는 일입니다. 테오는 위험이 따르는 처리를 하기 전에 고흐가 같은 구성을 한 번 더 그리기를 권했고, 1889년 9월 초에 두 번째 그림이 만들어졌습니다. 시카고에 있는 작품은 그때 별도의 캔버스에 그린 그림입니다.\n\n같은 크기의 새 캔버스에 옮기는 일과 원래 캔버스를 보강하는 일은 그림의 서로 다른 부분을 지키는 일이었습니다. 보존하려 했던 첫 작품과 새로 제작한 두 번째 작품의 이력을 나란히 보면, 암스테르담의 침실을 이 방에 관한 여러 그림 가운데 시간상 어디에 놓아야 하는지도 분명해집니다.",
+    "character_count": 493,
+    "selected_unit_ids": [
+      "BED_CU_032",
+      "BED_CU_040",
+      "BED_CU_041",
+      "BED_CU_042"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_030",
+      "BED_REL_031"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_VISUAL_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "노란 가구가 만드는 느린 시선의 길",
+    "docent": "오른쪽의 노란 침대가 방 안에서 가장 넓게 자리를 잡고 있습니다. 침대 앞판에서 왼쪽으로 눈을 옮기면 가까운 의자가 있고, 그보다 안쪽으로는 창 아래쪽에 또 하나의 의자가 보입니다. 침대에서 넓게 보였던 밝은 노랑은 의자에 이르러 등받이와 다리처럼 가느다란 곳에 나뉘지요.\n\n고흐가 선택한 침대와 의자의 색은 갓 만든 버터처럼 밝은 노란색이었습니다. 같은 계열의 빛깔로 그린 가구들이 화면 안에서는 제각기 크기와 자리를 달리합니다. 가구 사이의 빈 바닥을 건너면 녹색 창이 있습니다. 창문은 거의 닫힌 듯 보이고, 가로세로로 나뉜 작은 칸에 녹색이 모여 있습니다.\n\n가까운 침대에서 방 안쪽까지 눈이 가더라도 한 번에 멀리 갈 필요는 없습니다. 왼쪽 의자, 안쪽 의자, 창처럼 서로 조금씩 떨어진 자리가 있기 때문입니다. 끝에 있는 녹색 창을 보고 나면, 처음 보았던 침대의 넓은 노랑이 한층 따뜻하게 다가옵니다.",
+    "character_count": 455,
+    "selected_unit_ids": [
+      "BED_CU_005",
+      "BED_CU_008",
+      "BED_CU_025"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_VISUAL_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "노란 가구가 만드는 느린 시선의 길",
+    "docent": "침대의 넓은 노란 면은 화면 오른쪽에서 시선을 붙들고, 의자 둘의 가느다란 노랑은 화면의 왼쪽과 안쪽으로 시선을 나누어 줍니다. 같은 계열의 색을 서로 다른 넓이로 되풀이한 배치가 방의 여러 지점을 하나로 묶습니다. 암스테르담 초판의 현재 바닥에는 분홍에서 보라에 이르는 색이 넓게 퍼져 있고 그 위로 녹색 선이 보입니다.\n\n의자 다리와 침대가 이 연속된 면 위에 놓여 있어서, 가구 사이의 빈 곳에도 일정한 간격이 느껴집니다. 안쪽의 녹색 창은 노란 가구들이 만든 흐름을 한 번 끊어 주는 지점입니다. 창틀의 기울기 때문에 거의 닫힌 듯 보이고, 가로세로로 나누어진 칸 덕분에 그 작은 면에서도 시선이 멈춥니다.\n\n가까이 있는 침대에서 방 안쪽까지의 깊이는 물건 크기의 차이로 전해지고, 되풀이되는 색은 그 깊이를 가로질러 서로 떨어진 물건을 이어 줍니다. 이 두 흐름이 겹치며 방 안을 편안하게 둘러볼 수 있는 구도가 형성됩니다.",
+    "character_count": 466,
+    "selected_unit_ids": [
+      "BED_CU_005",
+      "BED_CU_008",
+      "BED_CU_025",
+      "BED_CU_029"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_MEANING_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "견고한 가구가 전하는 쉼",
+    "docent": "방 오른쪽에는 큼직한 노란 침대가 있고, 그 곁에는 소박한 의자 두 개가 놓여 있습니다. 고흐는 침대와 의자의 견고한 형태로 흔들림 없는 휴식을 표현하고자 했습니다. 그러한 의도를 떠올리면 굵은 침대 기둥과 바닥을 짚은 의자 다리가 한층 인상적으로 다가옵니다.\n\n화려한 장식보다 몸을 편안히 맡길 수 있는 가구의 모습이 먼저 눈에 들어옵니다. 밝은 색채로 휴식과 잠을 표현하려 했다는 그의 말은 이불의 선홍색을 새롭게 보게 합니다. 고흐는 이 그림을 보는 사람의 마음과 상상력까지 쉬게 하고자 했습니다. 이를 위해 물건의 형태를 단순하게 정리하고 색채가 중심 역할을 하도록 했습니다.\n\n복잡한 장식이나 세부보다 방 안에 놓인 사물의 존재가 먼저 다가옵니다. 사람이 등장하지 않는 방이지만, 잠을 자거나 잠시 앉아 쉴 수 있는 자리가 화면을 채우고 있습니다. 고흐에게 침실은 일상의 공간인 동시에 그림을 바라보는 사람에게도 휴식을 건네는 소재였습니다.",
+    "character_count": 475,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_011"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_MEANING_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "견고한 가구가 전하는 쉼",
+    "docent": "고흐가 표현하려 한 쉼에는 두 가지 자리가 있습니다. 하나는 방 안에 놓인 가구이고, 다른 하나는 그림 앞에 선 사람의 상상력입니다. 그는 침대와 의자의 견고함이 흔들림 없는 휴식을 드러내기를 바랐습니다.\n\n넓은 침대판과 굵은 모서리 기둥이 화면 오른쪽을 받치는 듯한 모습은 그 말을 이해하는 데 좋은 단서입니다. 한편 보는 사람이 쉼을 느끼게 하려는 구상은 화면 전체의 정리와도 연결됩니다. 그는 사물의 형태를 단순화하고 색채가 중심 역할을 하도록 했습니다.\n\n침대를 보면 구조의 단단함은 유지하면서도 넓은 면이 한눈에 들어와, 세부를 오래 헤아릴 필요가 없습니다. 가구의 견고함이 쉼을 떠받칠 것 같은 느낌을 전한다면, 화면의 단순화는 그림을 받아들이는 일을 한결 가볍게 합니다. 가구의 단단한 형태와 간결한 색면은 고흐가 바랐던 휴식의 경험을 함께 표현합니다. 색채의 선명함과 형태의 안정감이 함께 작용하는 셈입니다.",
+    "character_count": 460,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_003",
+      "BED_CU_011"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_001",
+      "BED_REL_006"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_TECHNIQUE_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "그림자가 빠진 자리에서 이어지는 색면",
+    "docent": "침대 앞판을 보면 노란색이 넓게 펼쳐져 있습니다. 가구 아래의 어두운 그림자로 깊이를 더하기보다, 고흐는 넓고 고른 색을 놓고 침대의 가장자리를 선으로 잡았습니다. 일본 판화처럼 그림자를 생략하고 색을 평평하게 펼친 것입니다.\n\n붉은 선과 짙은 파란 선이 나무판의 가장자리에 남아 있어, 짙은 그늘을 덧붙이지 않아도 침대의 모양이 잘 드러납니다. 눈은 노란 판 안에 생긴 작은 밝기 차이를 좇기보다, 한 면이 어디에서 끝나고 다른 면이 어디에서 시작하는지를 편하게 따라갑니다.\n\n넓은 판 하나가 이불과 바닥 사이에 또렷하게 놓이는 모습에는 그 선택의 효과가 담겨 있습니다. 침대 아래에 길게 뻗는 그림자가 없는 것도 그래서입니다. 이 방의 간결한 인상은 사물의 형태를 단순하게 그리고 그림자를 생략하는 방식에서 만들어졌습니다. 그림자가 없어도 사물의 형태를 알아볼 수 있다는 점이 이 표현의 특징입니다. 바닥과 가구는 색의 경계만으로도 구분됩니다.",
+    "character_count": 474,
+    "selected_unit_ids": [
+      "BED_CU_015",
+      "BED_CU_018",
+      "BED_CU_019"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_009",
+      "BED_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_TECHNIQUE_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "그림자가 빠진 자리에서 이어지는 색면",
+    "docent": "침대 앞판의 노란색은 한 덩어리로 읽힙니다. 붉은색과 짙은 파란색 윤곽은 나무판의 경계를 잡고, 그림자가 빠진 자리에는 넓은 색면이 남습니다. 일본 판화에서 영감을 얻은 고흐는 그림자를 생략하고 색면을 단순하게 구성했습니다. 화면 전체에는 평평한 색조와 거칠고 두꺼운 붓질이 함께 나타납니다.\n\n여기서 색의 평평함과 물감의 두께를 함께 살펴볼 만합니다. 색면이 평평하다는 것은 그림 안에서 밝고 어두운 단계가 많지 않다는 뜻이고, 임파스토는 화면 위에서 물감이 두껍게 남는 방식입니다. 작품의 재료 조사 결과, 첫 번째 작품의 침대에는 비교적 평평한 물감 처리가 나타납니다.\n\n특히 넓은 노란 판에서 이러한 표현을 살펴볼 수 있습니다. 그림을 멀리서 볼 때의 매끈한 인상과 가까이서 마주하는 회화 표면이 함께 성립할 수 있습니다. 이 차이를 알고 보면 침실의 단순한 색면에도 색의 배치와 물감의 두께를 서로 다르게 조절한 고흐의 기법이 드러납니다.",
+    "character_count": 474,
+    "selected_unit_ids": [
+      "BED_CU_015",
+      "BED_CU_016",
+      "BED_CU_018",
+      "BED_CU_019"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_009",
+      "BED_REL_010",
+      "BED_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_BACKGROUND_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "고흐가 손수 꾸민 노란 집의 작은 방",
+    "docent": "이 방은 프랑스 남부 아를의 노란 집에서 고흐가 실제로 썼던 침실입니다. 그는 소박한 가구를 들이고 자기가 그린 그림을 벽에 걸어 방을 꾸몄습니다. 벽 가까이에는 수건과 옷이 있고, 세면을 위한 물건도 눈에 들어옵니다. 거울과 수건 같은 평범한 살림은 이곳이 실제 생활하던 방이라는 느낌을 더합니다.\n\n시카고 미술관은 노란 집을 고흐가 처음으로 진정한 집처럼 느꼈던 장소라고 소개합니다. 그 설명을 들으면 화면 속 작은 물건들도 아를에 막 자리를 잡은 사람이 골라 놓은 살림으로 보입니다. 1888년의 이 첫 침실 그림은 지금 암스테르담의 반 고흐 미술관에 있습니다.\n\n그림으로 남은 방을 따라가다 보면 화가라는 이름 앞에, 가구를 두고 자기 그림을 걸면서 새 거처에 익숙해지던 한 사람이 떠오릅니다. 벽에 걸린 그림은 잠을 자는 공간에도 자신의 작업을 가까이 두었던 화가의 일상을 보여 줍니다. 소박한 살림과 그림이 함께 놓인 침실은 아를에서 마련한 거처의 모습을 친근하게 전합니다.",
+    "character_count": 495,
+    "selected_unit_ids": [
+      "BED_CU_020",
+      "BED_CU_021",
+      "BED_CU_032",
+      "BED_CU_033"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_023",
+      "BED_REL_024"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_RELAXATION_BACKGROUND_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "RELAXATION",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "고흐가 손수 꾸민 노란 집의 작은 방",
+    "docent": "고흐는 1888년 아를의 노란 집에 들어가 자기 침실을 꾸민 뒤 그 방을 그렸습니다. 가구는 소박했고, 벽에는 자신의 그림을 걸었습니다. 거울과 수건, 옷도 화면에 담았습니다. 뒤쪽 벽의 비스듬한 모퉁이도 실제 방이 지닌 특징이었습니다.\n\n그림 속에서 익숙한 살림과 조금 기울어진 벽이 함께 보이는 덕분에, 막연한 침실의 이미지에서 벗어나 실제 집의 한 방으로 들어가는 느낌이 생깁니다. 시카고 미술관은 이때의 노란 집을 고흐가 처음으로 집다운 곳으로 여긴 장소로 설명합니다.\n\n이러한 배경을 떠올리면 침대나 수건은 한 사람의 새 거처에 놓인 구체적인 물건들입니다. 고흐는 실제 방의 특징을 살리면서 자신만의 색과 형태로 침실을 그렸습니다. 이 작품에서 고흐가 남겨 둔 생활의 단서만으로도, 노란 집에서 그가 어디에 머물렀고 어떻게 주위 공간을 자기 것으로 꾸몄는지 느낄 수 있습니다. 그림 속 생활용품은 당시 그가 실제로 꾸민 방의 모습을 전합니다.",
+    "character_count": 476,
+    "selected_unit_ids": [
+      "BED_CU_013",
+      "BED_CU_020",
+      "BED_CU_021",
+      "BED_CU_032",
+      "BED_CU_033"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_023",
+      "BED_REL_024"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_VISUAL_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "익숙한 물건이 낯선 각도로 보일 때",
+    "docent": "화면 오른쪽의 침대는 나무판이 바로 앞에 놓인 듯 큽니다. 그 옆으로는 발을 디딜 만한 바닥이 비스듬히 열리고, 안쪽에 의자와 창이 나타납니다. 어느 물건이 가까이 있고 어느 물건이 방 안쪽에 있는지는 금방 알아볼 수 있습니다.\n\n그런데 시선을 뒤쪽 벽으로 올리면, 벽이 만나는 모퉁이의 각도는 우리가 보통 떠올리는 반듯한 방과 조금 다릅니다. 실제 침실에도 비스듬한 모퉁이가 있었습니다. 낯선 선이 그 방을 알아볼 수 있게 해 주는 단서인 셈이지요.\n\n수건과 옷, 의자는 어디서나 볼 법하지만, 침대판이 다가오는 듯한 크기와 바닥이 열리는 방향은 이 화면에서 특히 두드러집니다. 모퉁이만 보면 작은 방이 한쪽으로 기우는 듯하고, 침대에 다시 눈이 돌아오면 발밑에서부터 그 너머의 깊이가 느껴집니다. 기억에 남는 것은 익숙한 가구의 모양과, 그 가구가 우리 앞에 놓인 조금 낯선 각도입니다. 친숙한 사물과 낯선 공간의 조합이 이 그림의 독특한 인상을 만듭니다.",
+    "character_count": 481,
+    "selected_unit_ids": [
+      "BED_CU_013",
+      "BED_CU_021"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_VISUAL_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "익숙한 물건이 낯선 각도로 보일 때",
+    "docent": "침대의 앞판은 화면 오른쪽에서 크고 높게 서 있고, 그 위로 드러난 침구의 가장자리와 발밑의 바닥선은 저마다 방 안쪽을 향합니다. 가구의 크기 차이는 가까움과 멂을 충분히 알려 주지만, 그림 전체의 사선들이 하나의 가지런한 공간으로 정돈되는 인상은 약합니다.\n\n이 낯선 공간에는 두 가지 이유가 있습니다. 뒤쪽 모퉁이의 비스듬함은 실제 방의 구조에서 비롯되었습니다. 한편 화면 전체에 원근 규칙을 일률적으로 적용하지 않은 것은 고흐의 선택이었습니다. 창틀이 거의 닫혀 보이는 것도 화면에서 그 틀이 놓인 각도와 관련됩니다.\n\n가까운 가구가 또렷한 덕분에 방 안에 들어선 듯하면서도, 바닥과 벽을 따라가다 보면 우리가 익숙하게 예상하는 방의 모양에서 어긋납니다. 눈은 침대와 의자 사이의 거리를 자연스럽게 알아보면서도, 바닥과 벽이 만나는 곳에서는 그 방향을 다시 살피게 됩니다. 실제 공간의 각도와 화면 안에서 만들어진 거리감이 겹치는 지점에서, 이 침실만의 친숙함과 낯섦이 함께 생깁니다.",
+    "character_count": 498,
+    "selected_unit_ids": [
+      "BED_CU_013",
+      "BED_CU_014",
+      "BED_CU_021",
+      "BED_CU_025"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_007"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_MEANING_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "쉬어야 했던 사람이 그린 쉬고 싶은 방",
+    "docent": "고흐는 이 그림을 그리기 전 눈이 피로해 이틀 반을 쉬었습니다. 밖에 나서기가 아직 조심스러웠던 그는 자기가 직접 꾸민 노란 집의 침실을 그렸습니다. 그는 자신이 쉬는 데 그치지 않고 그림을 보는 사람의 상상력도 쉬게 하고자 했습니다.\n\n자신에게 필요했던 휴식과 누군가에게 건네고 싶은 휴식이 같은 침실을 둘러싸고 있지요. 침대는 사람이 쉬는 물건이지만, 여기서는 사람이 없어도 방이 누군가를 맞을 준비가 된 듯 보입니다. 고흐는 어쩔 수 없이 쉬어야 했던 경험을 새로운 그림으로 풀어내고자 했습니다.\n\n이렇게 그에게 멈춰야 했던 시간은 다시 그림을 시작하는 소재가 되었습니다. 그에게 이 방을 그리는 일은 쉬던 시간을 수동적으로 보내는 데서 벗어나 직접 쉼의 모습을 만들어 보는 일이기도 했다고 읽을 수 있습니다. 그림 속 침대와 의자는 그런 쉼을 구체적인 형태로 보여 줍니다. 밝은 색채는 휴식이라는 주제에 생기를 더합니다.",
+    "character_count": 463,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_020",
+      "BED_CU_032",
+      "BED_CU_037",
+      "BED_CU_038"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_028",
+      "BED_REL_029"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_MEANING_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "쉬어야 했던 사람이 그린 쉬고 싶은 방",
+    "docent": "《아를의 침실》에는 고흐가 직접 경험한 휴식과 그림을 통해 표현하고자 했던 휴식이 함께 담겨 있습니다. 당시 그는 눈의 피로 때문에 이틀 반 동안 작업을 쉬었고, 외출을 삼가던 중 자신이 머물던 침실을 그렸습니다. 원치 않았던 휴식의 시간이 새로운 작품의 계기가 된 것입니다.\n\n고흐가 표현하려 한 쉼은 단순히 잠자는 사람의 모습이 아니었습니다. 침대의 넓은 나무판과 굵은 기둥에는 흔들림 없는 휴식을 표현하려는 의도가 담겨 있습니다. 그림자를 덜어 내고 사물의 형태를 간결하게 정리한 것은 보는 사람의 마음과 상상력까지 쉬게 하려는 선택이었습니다.\n\n선명한 노랑과 빨강은 휴식이라는 주제에 뜻밖의 생기를 더합니다. 자신에게 필요했던 쉼을 어둡거나 무기력한 모습으로 그리는 대신, 고흐는 색과 형태를 적극적으로 구성했습니다. 이 침실은 멈추어야 했던 경험이 새로운 표현으로 이어질 수 있음을 보여 주는 작품이기도 합니다.",
+    "character_count": 459,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_003",
+      "BED_CU_011",
+      "BED_CU_037",
+      "BED_CU_038"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_001",
+      "BED_REL_006",
+      "BED_REL_028",
+      "BED_REL_029"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_TECHNIQUE_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "방의 모양을 옮기고 깊이를 다시 정리하는 법",
+    "docent": "침대 아래를 보면 가구가 바닥에 드리운 커다란 그림자가 없습니다. 그래도 노란 앞판과 옆면이 서로 꺾이는 곳, 침대가 바닥을 만나는 곳은 알아보기 어렵지 않습니다. 고흐는 일본 판화처럼 그림자를 생략하고 색을 고르게 펼쳤습니다.\n\n그림자를 쓰면 한쪽 면이 어둡고 다른 쪽이 밝아지면서 깊이를 알려 줍니다. 여기서는 노란 면이 끝나는 선과 그 바깥으로 이어지는 바닥의 색이 그 일을 합니다. 방을 깊어 보이게 하는 규칙도 화면 곳곳에 똑같이 적용하지 않았습니다. 뒤쪽 모퉁이의 비스듬한 각도에는 실제 침실의 구조도 반영되어 있습니다.\n\n가구의 크기와 배치가 거리감을 전하는 동안, 넓은 색면은 방을 간결하게 보이도록 합니다. 그는 그 방을 알아볼 수 있는 특징을 남겨 두면서, 그림자를 얼마나 그릴지와 면을 어떻게 나눌지는 새로 정했습니다. 침대 발치에는 실제 공간을 자기 그림으로 옮긴 그 선택이 모여 있습니다.",
+    "character_count": 454,
+    "selected_unit_ids": [
+      "BED_CU_013",
+      "BED_CU_014",
+      "BED_CU_015"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_007",
+      "BED_REL_008"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_TECHNIQUE_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "방의 모양을 옮기고 깊이를 다시 정리하는 법",
+    "docent": "뒤쪽 벽의 각도는 실제 방에서 비롯됐습니다. 그런데 그 각도를 유지하는 일과, 화면의 깊이를 구성하는 일은 따로 결정할 수 있습니다. 고흐는 일반적인 원근법을 엄밀하게 적용하지 않았고, 일본 판화처럼 그림자와 물체가 바닥에 드리우는 그늘을 생략했습니다.\n\n실제 방의 구조와 그림 속 명암은 서로 다른 역할을 합니다. 비스듬한 모퉁이는 특정한 방의 생김새를 남기고, 그림자 생략은 가구 주변에 밝기 단계가 쌓이는 것을 줄입니다. 침대에는 붉은색과 짙은 파란색 윤곽이 들어가 있어, 그림자가 비운 자리에서도 나무판의 경계가 또렷합니다.\n\n초판 침대의 비교적 평평한 채색은 그 선을 따라 각 면을 읽기 쉽게 합니다. 그렇게 실제 공간에서 가져온 각도와 그림 안에서 조절한 깊이 단서가 만납니다. 실제 방의 비스듬한 구조에 평평한 색면과 선명한 윤곽을 더하면서, 고흐는 익숙한 생활 공간을 자신만의 회화적 공간으로 바꾸었습니다.",
+    "character_count": 459,
+    "selected_unit_ids": [
+      "BED_CU_013",
+      "BED_CU_014",
+      "BED_CU_015",
+      "BED_CU_018",
+      "BED_CU_019"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_007",
+      "BED_REL_008",
+      "BED_REL_009",
+      "BED_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_BACKGROUND_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "편지 두 통이 남긴 작업실의 대화",
+    "docent": "1888년 아를에서 고흐는 노란 집에 자신의 침실을 마련했습니다. 소박한 가구와 직접 그린 그림으로 꾸민 방은 그의 생활 공간인 동시에 새로운 회화적 표현을 시도하는 소재가 되었습니다.\n\n고흐는 일본 판화처럼 그림자를 생략하고 넓은 색을 사용했습니다. 또 쇠라의 회화에서 느낀 단순함을 자신의 침실에 담고자 했습니다. 오른쪽의 침대와 왼쪽의 의자는 복잡한 장식 없이 선명한 색과 윤곽으로 표현되어 있습니다. 실제로 살던 방이 다른 예술가들의 작품에서 얻은 영감과 만난 것입니다.\n\n이 무렵 고흐는 동생 테오와 동료 화가 고갱에게 자신의 작업을 설명하며 예술에 관한 생각을 나누었습니다. 혼자 사용하는 작은 침실이었지만, 그 그림을 만드는 과정에는 다른 예술가들의 표현 방식에 대한 관심이 함께 자리하고 있었습니다. 이 작품은 고흐의 일상과 예술적 탐구가 가까이 맞닿아 있던 아를 시절의 모습을 전합니다. 이러한 관심은 화면 곳곳에서 드러납니다.",
+    "character_count": 472,
+    "selected_unit_ids": [
+      "BED_CU_015",
+      "BED_CU_016",
+      "BED_CU_017"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_REFLECTION_BACKGROUND_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "REFLECTION",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "편지 두 통이 남긴 작업실의 대화",
+    "docent": "고흐가 1888년 아를에서 그린 침실에는 당시 그가 관심을 두었던 여러 회화적 표현이 어우러져 있습니다. 실제 방의 가구와 벽에 걸린 그림을 충실하게 담으면서도, 그것을 표현하는 방식은 자신만의 것으로 바꾸었습니다.\n\n일본 판화에서 얻은 영감은 그림자를 생략한 바닥과 넓고 평평한 색면에서 드러납니다. 신인상주의 화가 쇠라에게서 느낀 단순함과 색채에 대한 관심도 이 작품의 배경에 있습니다. 고흐는 서로 대비되는 색을 적극적으로 사용하면서 거칠고 두꺼운 붓질을 함께 활용했습니다. 색면의 단순함과 물감의 질감은 서로 배치되는 것이 아니라 하나의 화면 안에 공존합니다.\n\n당시 고흐는 테오와 고갱에게 자신의 작업에 관한 생각을 전했습니다. 그가 아를에서 추구한 회화는 다른 예술가의 방식을 그대로 따르는 것이 아니라, 여러 표현의 가능성을 자신의 일상에 적용하는 것이었습니다. 평범한 침실이 새로운 회화적 실험의 무대가 된 배경입니다.",
+    "character_count": 466,
+    "selected_unit_ids": [
+      "BED_CU_003",
+      "BED_CU_012",
+      "BED_CU_015",
+      "BED_CU_016",
+      "BED_CU_017"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_VISUAL_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "어느 물건이 먼저 보이나요",
+    "docent": "함께 그림을 본 사람끼리 첫눈에 들어온 물건이 다를 수 있습니다. 오른편 침대가 먼저 보였다면, 넓은 노란 판 위로 붉은 이불이 살짝 드러난 자리가 특히 눈에 남았을 수 있습니다. 방 안쪽의 초록 창이 먼저 보였다면, 작은 네모 칸이 모여 있는 모양이 시선을 끌었을 수도 있습니다.\n\n창은 거의 닫힌 듯 보이고, 그 주변에는 화장대와 의자 등 작은 살림이 자리합니다. 노란 가구는 여러 곳에 흩어져 있고 녹색 창은 한곳에 모여 있어서, 어느 쪽에서 보기 시작했느냐에 따라 방의 첫인상이 다릅니다. 침대 쪽에서는 큼직한 가구가 방을 채우고, 창 쪽에서는 작은 물건들이 모인 방처럼 보입니다.\n\n침대의 넓은 색면과 창의 작은 네모는 서로 다른 방식으로 눈길을 끕니다. 침대에서 시작하면 노란 의자까지, 창에서 시작하면 그 아래 화장대까지 눈이 이어질 수 있습니다. 서로 먼저 본 색 하나만 이야기해도 같은 방을 다른 자리에서 돌아본 것처럼 느껴집니다.",
+    "character_count": 474,
+    "selected_unit_ids": [
+      "BED_CU_005",
+      "BED_CU_007",
+      "BED_CU_008",
+      "BED_CU_025"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_VISUAL_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "어느 물건이 먼저 보이나요",
+    "docent": "왼편 의자를 먼저 봤다면 노란색이 화면을 잇는 방식부터, 안쪽 창을 먼저 봤다면 네모의 반복부터 눈에 들어올 수 있습니다. 오른편에는 면적이 큰 노란 침대와 그 뒤에서 드러나는 붉은 이불이 있습니다. 그 조합은 따뜻한 빛깔의 덩어리로 읽힐 수 있습니다. 화면 안쪽의 녹색 창은 훨씬 작지만 푸른 벽 안에서 모양이 구획되어 있고, 거의 닫힌 창틀은 네모들이 모인 윤곽을 만듭니다.\n\n사이를 잇는 것은 왼편과 안쪽에 놓인 의자의 노랑과, 분홍·보라 기운 속에 녹색 선이 남은 바닥입니다. 이 때문에 색의 되풀이를 먼저 의식하는 사람은 의자와 침대를 연결하고, 사각형 형태가 먼저 눈에 들어오는 사람은 침대판과 창을 나란히 기억할 수 있습니다.\n\n방의 깊이, 면적이 큰 색, 작은 윤곽은 각각 다른 방식으로 주의를 끕니다. 창에서 출발한 시선은 작은 네모의 반복을 빠르게 알아챌 수도 있습니다. 누가 어디를 먼저 봤는지 이야기하면 단순히 좋아하는 색을 넘어, 같은 그림에서 무엇을 서로 연결해 보았는지까지 비교할 수 있습니다.",
+    "character_count": 515,
+    "selected_unit_ids": [
+      "BED_CU_005",
+      "BED_CU_007",
+      "BED_CU_008",
+      "BED_CU_025",
+      "BED_CU_029"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_MEANING_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "혼자 쉬는 방에 걸린 두 사람",
+    "docent": "침대와 의자만 보면 고흐가 혼자 쉬는 방으로 보입니다. 그는 실제로 이 그림에 휴식이나 잠을 담고 싶다고 썼습니다. 그런데 침대 위쪽의 벽에는 인물의 초상이 걸려 있습니다. 첫 번째 그림에 담긴 두 초상은 외젠 보흐와 폴 외젠 밀리에의 모습입니다.\n\n시카고 미술관은 이 그림들을 고흐가 아를에 예술가 공동체를 만들고 싶어 했던 기대와 연결해 읽습니다. 그런 설명을 듣고 보면 작은 초상 둘은 방 안에 다른 사람의 존재가 들어오는 자리이기도 합니다. 고흐가 표현하려 한 쉼과 미술관이 초상에서 읽어 낸 동료에 대한 바람이 이 작은 침실 안에서 자연스럽게 만납니다.\n\n침대와 초상은 처음 보았을 때 서로 다른 이야기를 건넵니다. 함께 보는 사람이 침대를 먼저 기억하든 벽의 얼굴들을 기억하든, 각자 눈에 남은 물건을 말하다 보면 같은 방에서 개인적인 휴식과 동료에 대한 기대가 어떻게 함께 보이는지 이야기할 수 있습니다.",
+    "character_count": 457,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_035",
+      "BED_CU_036"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_026"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_MEANING_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "혼자 쉬는 방에 걸린 두 사람",
+    "docent": "이 침실을 두고 어떤 사람은 혼자 쉬는 공간부터 떠올리고, 어떤 사람은 벽의 얼굴이 만드는 관계부터 느낄 수 있습니다. 고흐는 밝은 색으로 휴식이나 잠을 표현하고, 보는 사람의 상상력도 쉬게 하고자 했습니다.\n\n한편 스스로 방을 꾸민 고흐가 걸었던 외젠 보흐와 폴 외젠 밀리에의 초상은 그림의 벽에도 남아 있습니다. 시카고 미술관은 그 선택에서 아를의 예술가 공동체를 향한 기대를 읽습니다. 휴식을 표현하려는 고흐의 바람과 벽에 걸린 동료들의 얼굴을 함께 떠올려 보세요.\n\n혼자 쉬는 방에서도 다른 사람과 함께하고 싶은 기대를 읽어 볼 수 있습니다. 이런 이야기를 나누면 침대와 초상 가운데 무엇에 더 마음이 갔는지 말하기가 쉬워집니다. 한 사람에게는 쉴 곳의 모양이, 다른 사람에게는 혼자 쓰는 방에도 남겨 둔 두 사람의 얼굴이 이 침실을 기억하게 할 수 있습니다. 작은 초상과 커다란 침대가 한 공간에 놓여 있다는 점도 인상적입니다.",
+    "character_count": 468,
+    "selected_unit_ids": [
+      "BED_CU_001",
+      "BED_CU_002",
+      "BED_CU_020",
+      "BED_CU_035",
+      "BED_CU_036"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_026"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_TECHNIQUE_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "침대와 의자의 선을 비교하는 재미",
+    "docent": "이 방의 침대와 의자는 둘 다 노란 가구이지만, 가장자리를 처리한 방법에는 차이가 있습니다. 침대의 나무판에는 붉은 선과 짙은 파란 선이 놓여 판의 경계가 눈에 잘 띕니다. 넓은 판 안쪽은 비교적 고르게 칠해져 있지요.\n\n의자에서는 틀에 두 가지 이상의 노란색이 쓰였고, 초판의 등받이에는 연녹색 바탕과 밝은 파란 윤곽이 들어갔습니다. 멀리서 한 덩어리로 보이던 가구를 가까이 보면 선의 빛깔이 제법 다양하게 쓰인 셈입니다. 침대에서는 넓은 판의 경계가 두드러지고, 의자에서는 좁은 틈으로 갈라진 등받이와 틀이 색의 차이를 보여 줍니다.\n\n함께 그림을 보는 사람 가운데 누군가는 넓은 노란 부분에 먼저 주목하고, 다른 누군가는 가느다란 파란 선을 먼저 알아챌 수도 있습니다. 벽 쪽에 있는 의자에서는 이런 섬세한 차이가 더 작게 보입니다. 같은 노란 가구라도 어떤 부분을 먼저 보았느냐에 따라 고흐의 손이 남긴 다른 흔적이 대화의 소재가 됩니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "BED_CU_018",
+      "BED_CU_019",
+      "BED_CU_022",
+      "BED_CU_023"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_TECHNIQUE_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "침대와 의자의 선을 비교하는 재미",
+    "docent": "비슷한 노란색으로 그려진 침대와 의자에도 서로 다른 표현 방식이 사용됐습니다. 작품의 재료 조사 결과, 첫 번째 그림에서도 고흐는 침대 틀과 베개, 시트의 윤곽을 먼저 잡고 안을 채웠습니다. 초판의 침대에는 비교적 평평한 채색과 붉은색 및 짙은 파란색 윤곽이 함께 남아 있습니다.\n\n먼저 그은 선을 따라 채운 결과와 완성 화면에서 선이 나무판을 또렷하게 만드는 효과를 나란히 살필 수 있습니다. 의자에서도 선이 틀을 강조하지만, 연녹색 바탕을 먼저 칠하고 밝은 파란 선을 사용한 등받이는 침대판과 다른 구체적인 사례입니다. 의자의 노란 틀 자체에도 두 가지 이상의 노랑이 쓰였습니다.\n\n함께 볼 때 침대에서 선의 역할을 먼저 알아챈 사람과 의자에서 색 차이를 먼저 본 사람은 같은 가구에서도 서로 다른 표현의 매력을 발견한 셈입니다. 넓은 면을 둘러싸는 선과 작은 구조를 강조하는 선을 비교하면, 두 가구가 같은 방 안에서 각기 다른 무게로 읽히는 이유가 드러납니다.",
+    "character_count": 485,
+    "selected_unit_ids": [
+      "BED_CU_018",
+      "BED_CU_019",
+      "BED_CU_022",
+      "BED_CU_023",
+      "BED_CU_024"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_012",
+      "BED_REL_016"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_BACKGROUND_BASIC",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "벽의 초상과 아를에 찾아온 동료",
+    "docent": "침대 위쪽에 걸린 작은 초상을 보고 고갱의 얼굴이라 짐작할 수도 있습니다. 고갱은 고흐와 아를에서 함께 지낸 화가지만, 첫 번째 침실 그림의 두 초상에 담긴 인물은 외젠 보흐와 폴 외젠 밀리에입니다. 고흐는 프랑스 남부 아를의 노란 집에 자기 가구를 들이고 자신의 그림을 걸어 방을 꾸몄습니다.\n\n그는 그 방을 그리면서 벽에 실제로 걸어 두었던 두 초상도 화면에 남겼지요. 폴 고갱은 그림이 완성된 지 약 일주일 뒤에 노란 집에 들어와 살았고, 이 작품을 좋게 보았습니다. 이 그림을 두고 고흐 주변의 인물을 이야기한다면 먼저 벽에 얼굴이 남은 두 사람과 나중에 같은 집에 살게 된 사람부터 구분할 수 있습니다.\n\n시카고 미술관은 두 초상을 아를에 예술가 공동체를 만들려던 고흐의 기대와 연결합니다. 그림 속 방에는 그가 벽에 걸어 두었던 얼굴이 있고, 그림이 완성된 뒤의 노란 집 이야기에는 고흐가 맞이한 동료가 있습니다.",
+    "character_count": 461,
+    "selected_unit_ids": [
+      "BED_CU_020",
+      "BED_CU_032",
+      "BED_CU_034",
+      "BED_CU_035",
+      "BED_CU_036"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_026",
+      "BED_REL_027"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "bedroom_SOCIAL_BACKGROUND_ADVANCED",
+    "artwork_id": "bedroom",
+    "artwork_title_ko": "아를의 침실",
+    "artwork_title_en": "The Bedroom",
+    "why": "SOCIAL",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "벽의 초상과 아를에 찾아온 동료",
+    "docent": "1888년 아를의 노란 집에서는 방을 마련하는 일과 동료를 맞이하는 일이 가까운 시기에 일어났습니다. 고흐는 소박한 가구와 자기 그림으로 방을 꾸몄고, 첫 침실 그림에는 벽에 걸었던 외젠 보흐와 폴 외젠 밀리에의 초상이 남았습니다. 벽에 걸린 두 사람의 얼굴에 이어 노란 집의 이야기에 등장하는 또 한 명의 화가는 폴 고갱입니다.\n\n고갱은 약 일주일 뒤 입주했고 그림을 좋게 보았습니다. 시카고 미술관은 고흐가 이곳에서 집다운 곳을 찾았으며 예술가 공동체를 꿈꿨다고 설명합니다. 미술관은 방에 걸린 두 초상에서도 동료 화가들과 함께하고 싶었던 고흐의 기대를 읽습니다.\n\n그림 앞에서 집을 꾸민 고흐를 먼저 떠올릴 수도 있고, 완성된 그림을 본 고갱을 먼저 떠올릴 수도 있습니다. 누가 벽에 초상으로 남았는지와 누가 완성된 작품을 실제로 보았는지를 함께 떠올리면, 작은 침실에서 시작한 이야기가 그 무렵 노란 집을 오간 사람들에게 이어집니다.",
+    "character_count": 470,
+    "selected_unit_ids": [
+      "BED_CU_020",
+      "BED_CU_032",
+      "BED_CU_033",
+      "BED_CU_034",
+      "BED_CU_035",
+      "BED_CU_036"
+    ],
+    "selected_relation_ids": [
+      "BED_REL_023",
+      "BED_REL_026",
+      "BED_REL_027"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_VISUAL_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "별빛에서 지평선까지 이어지는 층",
+    "docent": "별과 초승달이 눈에 띄지만, 그 사이의 파란 하늘에도 여러 겹의 모양이 숨어 있습니다. 별 가까이에는 흰색과 노란색이 둥글게 둘러 있습니다. 조금 떨어져 화면 한가운데를 보면 밝은 파란 띠가 옆으로 누운 두 개의 S자처럼 이어집니다.\n\n더 아래, 언덕과 하늘이 만나는 곳에는 그 띠와 따로 움직이는 듯한 밝은 구름이 낮게 깔려 있지요. 하늘의 파랑은 위쪽에서는 짙고 아래로 갈수록 밝아집니다. 처음에는 소용돌이 하나가 하늘을 모두 채우는 듯해도, 별 주변의 둥근 모양과 길게 굽이치는 띠, 지평선을 따라 누운 구름은 서로 다른 폭과 방향을 갖고 있습니다.\n\n그래서 별 하나에서 눈을 떼면 다음 별로 바로 이어지기도 하고, 어느새 언덕 위를 길게 지나가기도 합니다. 아래쪽에서는 하늘의 밝은 부분이 가로로 가장 길게 펼쳐집니다. 별들을 담고 있는 파란 부분에도 이렇게 서로 구별해 볼 만한 모양이 있다는 것이 이 하늘에서 새로 발견할 수 있는 재미입니다.",
+    "character_count": 477,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_010",
+      "STAR_CU_012",
+      "STAR_CU_013",
+      "STAR_CU_015"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_009",
+      "STAR_REL_011",
+      "STAR_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_VISUAL_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "별빛에서 지평선까지 이어지는 층",
+    "docent": "이 그림의 하늘에는 밝음이 퍼지는 방향이 여러 가지입니다. 오른쪽 위의 초승달과 밝은 별들 가까이에는 동심원, 곧 중심을 공유하는 둥근 고리가 모여 있습니다. 이 빛들은 각각의 중심을 두고 퍼집니다. 가운데 밝은 파란 띠는 화면 옆으로 흐르면서 두 개의 S자처럼 크게 휘고, 그 아래의 밀집된 밝은 구름 띠는 언덕 위 지평선을 따라 놓입니다.\n\n한편 위쪽의 짙은 파랑은 지평선 가까이에서 밝아져, 화면 위아래에도 완만한 밝기 변화가 생깁니다. 가운데의 굽은 띠와 아래의 밝은 구름은 같은 하늘 속에서 수평으로 이어지지만, 휘는 정도와 놓인 높이가 다릅니다.\n\n여기에 별 주위로 돌아가는 원들이 겹치면서 시선은 한곳을 맴돌다가 긴 띠를 타고 옆으로 풀려납니다. 하늘 전체의 움직임을 느낀 뒤 이렇게 방향별로 살펴보면, 가득 차 보이던 파란 공간 안에서 밝은 곳들이 서로 다른 질서로 놓여 있음을 발견할 수 있습니다.",
+    "character_count": 455,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_010",
+      "STAR_CU_012",
+      "STAR_CU_013",
+      "STAR_CU_015"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_009",
+      "STAR_REL_011",
+      "STAR_REL_012"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_MEANING_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "화가가 밤에 더 많은 색을 본 까닭",
+    "docent": "밤을 그린 그림이라고 하면 어둠이 화면을 채울 것 같지만, 이 하늘에는 환한 노랑과 짙은 파랑이 나란히 놓여 있습니다. 오른쪽 위 초승달과 밝은 별들은 둥근 빛에 둘러싸여 저마다 눈에 들어옵니다. 고흐는 밤이 낮보다 더 생생하고 색이 풍부하다고 여겼습니다.\n\n그 말을 알고 보면 하늘의 노랑은 어두운 곳에 빛이 있다는 사실을 알려 주는 데서 그치지 않습니다. 밤 자체를 색과 움직임이 풍부한 시간으로 보게 하지요. 고흐는 밤과 자연을 감정을 전하는 회화적 표현으로 바꾸었습니다.\n\n별의 주변까지 번지는 빛과 여러 방향으로 이어지는 파랑은 그 생각을 그림 안에서 만나는 자리입니다. 그중 가장 밝은 달을 보고 나면 한동안 뒤편의 파랑도 같은 빛깔 하나로 보이지 않습니다. 어둠에 가려진다고 생각했던 색이 오히려 밤에 더 또렷해질 수 있다는 고흐의 관점은 이 화면을 통해 구체적으로 다가옵니다. 별 주변의 밝은 고리는 밤의 풍부한 색을 더욱 강조합니다.",
+    "character_count": 475,
+    "selected_unit_ids": [
+      "STAR_CU_015",
+      "STAR_CU_034",
+      "STAR_CU_036"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_MEANING_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "화가가 밤에 더 많은 색을 본 까닭",
+    "docent": "고흐는 밤을 낮보다 더 생생하고 색이 풍부한 시간으로 여겼습니다. 그 생각을 따라가다 보면 《별이 빛나는 밤》에서 어둠을 맡은 파랑부터 다르게 보입니다. 위쪽에는 깊은 파랑이 깔려 있고, 가운데의 옅은 파랑은 길게 굽이치며 지평선 쪽의 밝은 부분으로 이어집니다.\n\n파랑은 노란 달과 별을 둘러싼 배경이면서 그 자체로 눈길을 끄는 색입니다. 노란빛도 천체의 가운데에 머무르지 않고 여러 겹의 둥근 고리로 주변을 밝힙니다. 이러한 색과 활발한 붓질은 밤과 자연에 감정의 언어를 더합니다.\n\n고흐가 밤에 대해 남긴 말은 그가 무엇에 주목했는지 알려 주고, 완성된 그림은 그 관점이 색의 배치로 어떻게 전해지는지 보여 줍니다. 오른쪽 위 달처럼 가장 밝은 곳을 보고 나서도, 눈은 가운데 파란 띠를 계속 따라가게 됩니다. 고흐가 말한 밤의 풍부함은 그 밝은 빛과 어두운 색을 함께 볼 때 더욱 뚜렷합니다. 밤의 어둠도 이 그림에서는 적극적인 표현의 일부입니다.",
+    "character_count": 477,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_012",
+      "STAR_CU_013",
+      "STAR_CU_015",
+      "STAR_CU_032",
+      "STAR_CU_034",
+      "STAR_CU_036"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_012",
+      "STAR_REL_031",
+      "STAR_REL_034"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_TECHNIQUE_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "별이 빛나는 것처럼 보이게 칠하는 법",
+    "docent": "별의 밝기는 가운데 찍힌 노랑이나 주황만으로 만들어지지 않습니다. 많은 별에서 중심 바로 바깥에는 연한 초록이 보이고, 더 바깥에는 짙은 파랑의 하늘이 이어집니다. 이 사이의 초록이 따뜻한 색과 차가운 하늘을 이어 주면서, 별빛이 주변으로 번지는 듯 보입니다.\n\n오른쪽 초승달 둘레에도 노랑과 초록, 파랑의 흔적이 달을 따라 둥글게 놓였습니다. 달의 몸체는 초승달 모양이지만 둘레에 그려진 빛은 둥글게 퍼져 있지요. 고흐는 이렇게 천체의 가장자리에서 붓질의 방향과 색을 조금씩 바꾸어 빛이 더 넓게 보이도록 했습니다.\n\n별 하나를 찬찬히 보면 밝은 중심부터 밤하늘까지 눈으로 따라갈 수 있는 짧은 길이 생깁니다. 가까이서 보면 빛이 퍼져 보이는 곳에도 색과 색의 경계가 남아 있습니다. 실제로 빛이 나는 장면을 물감으로 보여 줘야 했던 화가가 그 길을 만들기 위해 어떤 색을 사이에 두었는지, 별을 둘러싼 여러 색의 띠에서 살펴볼 수 있습니다.",
+    "character_count": 472,
+    "selected_unit_ids": [
+      "STAR_CU_006",
+      "STAR_CU_015",
+      "STAR_CU_017",
+      "STAR_CU_018"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_016",
+      "STAR_REL_017",
+      "STAR_REL_018"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_TECHNIQUE_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "별이 빛나는 것처럼 보이게 칠하는 법",
+    "docent": "고흐가 천체에 더한 밝음은 별이나 달의 몸체와 그 주위에 그려 넣은 빛으로 나누어 볼 수 있습니다. 많은 별에서 채도가 높은 노랑이나 주황이 중심을 차지하고, 연녹색이 그 따뜻한 중심에서 짙은 파랑으로 넘어가는 중간 역할을 합니다. 물감의 띠를 따로 알아볼 수 있는데도 멀리서는 빛이 번져 보입니다.\n\n오른쪽 위에서는 초승달의 구부러진 윤곽 바깥에 노랑, 초록, 파랑의 원형 붓질이 놓입니다. 빛의 둥근 범위가 초승달 자체의 윤곽보다 넓게 느껴지게 하는 처리입니다. 별에서 눈에 띄는 것은 중심에서 배경으로 옮겨 가는 색의 순서이고, 달에서 눈에 띄는 것은 초승달과 그 주위를 감싸는 원형 획의 모양 차이입니다.\n\n하늘색과 밝은 노랑 사이를 연결하는 녹색이 특히 눈에 띕니다. 두 곳의 두꺼운 붓자국을 함께 보면 빛이 부드럽게 퍼지는 듯한 효과가, 붓질을 없애서가 아니라 색이 다른 획을 눈에 보이게 배열한 데서 생긴다는 점을 이해할 수 있습니다.",
+    "character_count": 474,
+    "selected_unit_ids": [
+      "STAR_CU_006",
+      "STAR_CU_015",
+      "STAR_CU_017",
+      "STAR_CU_018",
+      "STAR_CU_032"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_016",
+      "STAR_REL_017",
+      "STAR_REL_018"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_BACKGROUND_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "창밖에서 본 밤을 낮에 완성하기까지",
+    "docent": "고흐는 프랑스 남부 생레미의 요양원 창문에서 해가 뜨기 한참 전 유난히 큰 샛별을 보았습니다. 이 이야기를 들으면 밤중에 창가에서 그림을 완성했을 것 같지만, 실제 제작 과정은 달랐습니다. 고흐가 작품을 그린 때는 1889년 6월 중순이었고, 여러 차례에 걸친 실제 작업은 낮에 이루어졌습니다.\n\n화면 아래에 놓인 작은 마을도 그 창에서 보이지 않는 풍경을 바탕으로 했습니다. 그가 보았던 하늘과 화면 속 마을은 애초에 꼭 같은 시점과 자리에서 온 것이 아니었던 셈입니다. 이 그림에서 창문은 화가가 밤하늘에 관심을 기울인 출발점입니다. 낮 동안 이어진 작업은 그 관찰을 비롯한 서로 다른 풍경을 한 화면에 놓을 시간을 마련했습니다.\n\n화면의 언덕 아래 집들과 하늘의 밝은 점은 한눈에 들어오지만, 고흐가 두 대상을 같은 창에서 본 것은 아니었습니다. 새벽에 관찰한 커다란 샛별에서 시작해 완성된 그림의 마을까지 내려오면, 이 작품이 만들어진 여러 순간을 한눈에 떠올릴 수 있습니다.",
+    "character_count": 494,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_002",
+      "STAR_CU_003",
+      "STAR_CU_004",
+      "STAR_CU_008"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_001"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_DISCOVERY_BACKGROUND_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "DISCOVERY",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "창밖에서 본 밤을 낮에 완성하기까지",
+    "docent": "이 그림에서 창밖의 밤을 떠올리게 하는 단서는 남아 있지만, 그 밤에 창가에서 완성된 그림은 아닙니다. 고흐는 요양원에 머물며 해 뜨기 전 창밖에서 유난히 크게 보이는 샛별을 관찰했습니다. MoMA는 완성작 중앙 왼편의 밝은 천체를 금성으로 봅니다.\n\n작품은 1889년 6월 중순에 낮 동안 여러 번에 걸쳐 그렸습니다. 밤에 창밖에서 얻은 영감과 캔버스를 다룬 때가 달랐지요. 언덕 아래 마을은 그 창에서 보이지 않았고, 왼쪽 사이프러스도 실제보다 가까이 잡았습니다. 창가에서 본 장면 하나로 화면 전체를 설명하기 어려운 이유가 이런 제작 조건과 선택에 있습니다.\n\nMoMA가 이 그림을 관찰과 상상이 만난 작품으로 소개하는 것도 그 때문입니다. 이 제작 과정을 시간 순서로 놓으면, 해 뜨기 전의 짧은 발견이 여러 차례에 걸쳐 만들어진 화면과 어떤 관계인지 구체적으로 이해할 수 있습니다. 실제 풍경을 관찰한 경험과 화면을 구성하는 선택이 함께 작용한 것입니다.",
+    "character_count": 483,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_002",
+      "STAR_CU_003",
+      "STAR_CU_004",
+      "STAR_CU_005",
+      "STAR_CU_007",
+      "STAR_CU_008",
+      "STAR_CU_016"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_001",
+      "STAR_REL_002",
+      "STAR_REL_003",
+      "STAR_REL_004",
+      "STAR_REL_008"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_VISUAL_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "낮은 지붕 사이에 켜진 작은 불빛",
+    "docent": "이 그림에서 눈을 조금 낮추면 언덕 아래에 낮은 지붕이 모여 있습니다. 집에는 회색과 파랑, 적갈색처럼 차분한 색이 쓰였고, 그 사이로 노란 사각형이 드문드문 보입니다. 집 안에서 불빛이 비쳐 나오는 모습입니다. 화면 위의 별빛이 둥글게 번지는 것과 달리 여기의 빛은 작은 네모 칸을 벗어나지 않습니다.\n\n지붕마다 기울기가 있지만 전체적으로는 낮게 이어지고, 중간에 선 교회 첨탑만 위로 조금 솟아 있습니다. 활발하게 움직이는 하늘 아래에서 마을이 고요하게 느껴지는 데에는 이렇게 낮은 모양과 차분한 색이 큰 몫을 합니다. 그 안에서 반짝이는 창은 별을 보느라 지나치기 쉬운 작은 부분이지요.\n\n불빛 몇 개를 천천히 눈으로 잇다 보면, 화면 위를 크게 건너가던 시선이 지붕 사이에 가만히 머뭅니다. 집과 집 사이에는 어두운 면이 남아 불빛들 사이를 넉넉하게 띄워 줍니다. 밝은 하늘에서 눈을 내려놓으면, 이 작은 네모들이 언덕 아래 밤의 깊이를 가늠해 볼 만큼 천천히 눈에 들어옵니다.",
+    "character_count": 495,
+    "selected_unit_ids": [
+      "STAR_CU_014",
+      "STAR_CU_021",
+      "STAR_CU_022",
+      "STAR_CU_023"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_015",
+      "STAR_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_VISUAL_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "낮은 지붕 사이에 켜진 작은 불빛",
+    "docent": "마을의 조용한 인상은 어두운 색과 낮은 위치, 자주 되풀이되는 직선에서 옵니다. 집의 지붕과 벽은 수평선, 수직선, 사선으로 모습을 이루고 회색과 검정, 파랑, 적갈색 안에 자리 잡습니다. 몇몇 집의 노란 사각형은 그 속에서 밝지만, 작고 경계가 분명해서 마을을 덮을 만큼 퍼지지 않습니다.\n\n집을 따라 옆으로 이어지던 시선은 중앙의 청회색 교회 첨탑에서 잠시 위로 향합니다. 첨탑 끝은 지평선 위로 살짝 올라오고, 그 위의 밝은 구름 띠는 다시 옆으로 펼쳐집니다. 마을 안에도 잠깐 올라갔다가 옆으로 쉬어 가는 리듬이 있는 셈입니다.\n\n하늘 위에서 느껴지는 큰 움직임과 비교하면 그 변화의 폭이 작기에 창 하나, 지붕 한 줄에 오래 머무를 수 있습니다. 시선이 잠시 멈추는 높이도 달라집니다. 별만큼 밝지 않아도 오래 볼 만한 부분이 있는 것은, 이 그림에서 빛의 크기와 시선을 이끄는 선의 길이가 장소에 따라 달라지기 때문입니다.",
+    "character_count": 466,
+    "selected_unit_ids": [
+      "STAR_CU_013",
+      "STAR_CU_014",
+      "STAR_CU_021",
+      "STAR_CU_022",
+      "STAR_CU_023"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_015",
+      "STAR_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_MEANING_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "움직이는 하늘 아래의 고요",
+    "docent": "가운데의 푸른 하늘은 파도처럼 움직이고, 그 아래 마을에는 잠든 듯 낮게 모인 집들이 있습니다. 몇 집의 창에 남은 노란 불은 밤의 움직임과는 다른 느낌을 줍니다. 하늘 전체가 크게 흔들리는 것처럼 보여도, 아래쪽에는 불빛 하나가 제자리에 머무는 밤이 함께 있습니다.\n\n마을을 오래 볼수록 그 고요함은 움직임이 사라져서 찾아온 것처럼 느껴지지 않습니다. 바로 위에 계속 굽이치는 하늘이 있어서, 변함없이 낮게 놓인 지붕들이 더 조용해 보이지요.\n\n별빛 속의 밤과 한 집의 창문에서 느끼는 밤이 이렇게 다를 수 있습니다. 밤을 한 가지 분위기로만 표현하지 않은 점이 이 작품의 매력입니다. 작은 불빛에 잠시 눈을 두면 하늘의 움직임과는 다른 밤의 표정을 만날 수 있습니다. 하늘의 별은 둥근 고리 속에서 넓게 빛나지만, 마을의 창은 작은 사각형 안에서 빛납니다. 같은 노란색이 서로 다른 분위기를 만드는 모습을 이 두 곳에서 살펴볼 수 있습니다.",
+    "character_count": 472,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_014",
+      "STAR_CU_021",
+      "STAR_CU_022"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_013",
+      "STAR_REL_015",
+      "STAR_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_MEANING_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "움직이는 하늘 아래의 고요",
+    "docent": "이 장면의 고요함은 움직임이 멈춘 뒤에 찾아오는 것이 아닙니다. 화면 위의 굽은 붓질과 아래의 차분한 집들은 한 화면 안에 놓여 있습니다. 하늘에서는 파랑과 노랑이 두꺼운 붓자국을 따라 이웃하고, 별빛이 주위로 넓게 퍼집니다. 아래에서는 차분한 색의 집에 작은 노란 네모가 붙어 있습니다.\n\n같은 계열의 밝은 색도 넓게 퍼진 자리에서는 움직임으로, 한 집의 창에 머물 때는 고요한 생활의 흔적으로 다가올 수 있습니다. MoMA는 고흐가 밤과 자연에 감정의 언어를 주었다고 설명하는데, 여기서는 크기와 속도가 다른 두 인상을 견주어 그 말을 이해할 수 있습니다.\n\n마을의 차분함도 하늘의 움직임을 옆에 두면 더 분명해집니다. 하늘의 움직임과 마을의 정적 사이에 잠시 눈을 두면, 크게 요동치는 화면 안에서도 고요가 더 선명하게 느껴지는 이유를 알 수 있습니다. 별의 둥근 빛과 창의 작은 네모는 그 차이를 잘 보여 줍니다.",
+    "character_count": 459,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_014",
+      "STAR_CU_021",
+      "STAR_CU_022",
+      "STAR_CU_032",
+      "STAR_CU_034"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_013",
+      "STAR_REL_015",
+      "STAR_REL_020",
+      "STAR_REL_031"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_TECHNIQUE_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "언덕과 나무에서 달라지는 붓의 속도",
+    "docent": "오른쪽 아래 풍경을 보면 파란 언덕과 청록색 나무들이 서로 다른 붓자국으로 나란히 놓여 있습니다. 언덕을 칠한 선은 비스듬히 뻗어 있고, 나무 꼭대기의 붓자국은 둥글게 감깁니다. 비슷하게 어두운 빛깔이 이어져도 붓이 움직인 방향이 달라서 언덕과 나무의 경계를 알아볼 수 있지요.\n\n그보다 앞에 지붕과 벽을 그린 곧은 선들이 있습니다. 언덕의 사선에서 나무의 굽은 붓자국을 지나 집의 직선까지 오면, 화면 아래에도 여러 종류의 붓질이 차례로 나타납니다. 하늘의 큰 소용돌이는 멀리서도 단번에 보이지만, 이곳에서는 붓이 한 번 움직인 자리를 조금씩 따라가는 재미가 있습니다.\n\n가까운 나무의 짧은 굴곡은 잇따라 반복되고 언덕의 파란 선은 더 넓은 면을 가로지릅니다. 같은 풍경 안에서도 어느 곳을 보느냐에 따라 붓이 움직인 길이가 달라 보입니다. 넓게 지나가는 선과 한곳을 둥글게 감는 선이 번갈아 보여, 시선도 그 흐름을 따라 천천히 옮겨갑니다.",
+    "character_count": 472,
+    "selected_unit_ids": [
+      "STAR_CU_019",
+      "STAR_CU_020",
+      "STAR_CU_021"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_019"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_TECHNIQUE_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "언덕과 나무에서 달라지는 붓의 속도",
+    "docent": "언덕과 나무는 비슷한 파랑 계열 안에 있지만 물감이 놓인 방향이 다릅니다. 언덕에서는 비스듬한 파란 획들이 길게 이어져 넓은 경사를 만들고, 그 앞의 청록색 나무 꼭대기에는 굽은 획이 짧게 되풀이됩니다. 이처럼 붓자국 자체가 남아 있을 때, 방향만 달라져도 서로 이웃한 두 부분이 각기 다른 표면으로 느껴집니다.\n\n오른쪽에서 나무 꼭대기의 곡선과 언덕의 사선이 만나는 곳을 보면 그 차이가 분명합니다. 앞으로 시선을 옮기면 집의 수평선과 수직선, 지붕의 사선이 다시 나타납니다. 집의 사선이 지붕의 모서리처럼 구체적인 경계를 만드는 데 비해, 언덕에 반복되는 사선은 비탈 전체를 채웁니다.\n\n붓의 방향이 같아 보여도 획이 모이는 자리와 반복되는 방식에 따라 효과가 달라지는 것이지요. 이 차이는 언덕에서 마을로 내려오는 눈길에도 그대로 전해집니다. 언덕의 넓은 사선과 나무의 작은 곡선은 같은 풍경 안에서도 서로 다른 붓질의 리듬을 보여 줍니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "STAR_CU_019",
+      "STAR_CU_020",
+      "STAR_CU_021"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_019"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_BACKGROUND_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "생레미에서 이어 간 자연의 관찰",
+    "docent": "《별이 빛나는 밤》은 프랑스 남부 생레미에서 고흐가 머물던 방의 창에서 시작됐습니다. 고흐는 1888년 프랑스 남부의 시골로 옮겨 풍경과 초상, 실내, 정물을 그렸습니다. 이듬해 생레미의 요양원에서 치료를 받는 동안에도 작업을 계속했습니다.\n\n그곳에서 고흐는 해가 뜨기 전 창밖에 유난히 크게 빛나는 샛별을 보았습니다. 그림 앞에서는 눈앞의 여러 별을 한꺼번에 만나지만 그날의 풍경을 떠올리면 주변이 아직 밝아 오기 전 한 점에 눈이 머물던 시간이 떠오릅니다. 그에게 창문은 멀리 나가지 않고도 자기 앞에 놓인 하늘과 언덕을 바라볼 수 있는 자리였습니다.\n\n남부 프랑스에서 꾸준히 주변 풍경을 그리던 고흐에게 머무는 곳이 바뀌었다는 것은, 그림에 담을 풍경도 달라졌다는 뜻이었습니다. 화면의 큰 움직임을 한참 보고 나면, 창가에서 별 하나를 유난히 크게 보았던 그날의 짧은 관찰이 더 오래 남습니다. 그 관찰은 새로운 작품의 출발점이 되었습니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_008",
+      "STAR_CU_041",
+      "STAR_CU_042"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_001",
+      "STAR_REL_038",
+      "STAR_REL_039"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_RELAXATION_BACKGROUND_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "RELAXATION",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "생레미에서 이어 간 자연의 관찰",
+    "docent": "고흐는 자연을 사랑하고 그 속을 걸으며 예술을 더 깊이 이해할 수 있다고 여겼습니다. 1888년 프랑스 남부의 시골로 옮겨서도 그는 풍경을 계속 그렸습니다. 이듬해 생레미에서 약 일 년 동안 치료를 받던 시기에도 그림을 이어 갔고, 생폴드모졸의 창밖은 새로운 풍경의 출발점이 됐습니다.\n\n그곳에서 그는 아직 해가 뜨지 않았을 때 유독 크게 빛나는 샛별을 관찰했습니다. 1889년 6월 중순 제작된 이 작품을 그보다 넓은 작업의 흐름 안에 놓으면, 창가의 관찰이 이전부터 이어 온 자연에 대한 관심을 보여 주는 구체적인 장면이 됩니다.\n\n새벽에 관찰한 샛별의 모습은 거대한 소용돌이로 유명한 이 그림의 출발점에 소박한 일상의 관찰이 있었음을 알려 줍니다. 화면의 큰 움직임을 먼저 느꼈더라도, 그 앞에서 한동안 머물면 이 그림의 시작이 한 사람이 살던 곳 가까이의 하늘을 눈여겨본 시간과 닿아 있다는 점이 차분하게 다가옵니다.",
+    "character_count": 461,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_002",
+      "STAR_CU_008",
+      "STAR_CU_041",
+      "STAR_CU_042"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_001",
+      "STAR_REL_038",
+      "STAR_REL_039",
+      "STAR_REL_040"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_VISUAL_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "하늘과 땅 사이에 걸친 검푸른 나무",
+    "docent": "왼편의 사이프러스 나무는 화면 맨 아래에서 시작해 위쪽 끝 가까이까지 솟아 있습니다. 밑동은 넓고, 위로 갈수록 불꽃의 끝처럼 가늘어집니다. 짙은 녹색과 갈색, 검은색이 섞인 나무는 파란 하늘보다 어두워서 윤곽이 쉽게 드러납니다. 왼쪽 하늘을 따라 움직이던 눈에는 나무가 시야를 가르는 모양으로 보입니다.\n\n그런데 땅부터 위로 따라가면 같은 나무가 멀리 떨어져 보이는 땅과 하늘을 한 번에 이어 주기도 합니다. 다른 물체를 가릴 만큼 가까운 것 하나가 오히려 멀리 있는 두 부분을 같이 보게 하는 셈이지요. 나무 아래에서는 언덕과 마을의 높이가 눈에 들어오고, 나무 위에서는 별과 굽이치는 하늘이 그 뒤로 계속됩니다.\n\n언덕은 화면을 가로질러 이어지고, 이 나무는 그 앞에서 거의 수직으로 솟아 두 방향이 만나는 자리를 만듭니다. 같은 윤곽도 어느 쪽에서 만나느냐에 따라 가림막이 되거나 이어 주는 선이 된다는 점이, 이 풍경을 한동안 더 바라보게 합니다.",
+    "character_count": 479,
+    "selected_unit_ids": [
+      "STAR_CU_025",
+      "STAR_CU_026",
+      "STAR_CU_027",
+      "STAR_CU_028"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_022",
+      "STAR_REL_023"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_VISUAL_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "하늘과 땅 사이에 걸친 검푸른 나무",
+    "docent": "화면에서 아래와 위를 이어 주는 두 수직 형태는 사이프러스와 교회 첨탑입니다. 청회색 첨탑은 지평선을 살짝 넘어 올라오지만, 가까운 사이프러스는 어두운 밑부분에서 불꽃 같은 끝까지 화면 높이 대부분을 가로지릅니다. 첨탑 주변에서는 마을과 언덕의 높이가 읽히고, 사이프러스 주변에서는 가까운 나무 너머로 밤하늘이 멀리 펼쳐집니다.\n\n검은색과 짙은 녹색, 갈색이 섞인 나무의 색은 그 거리 차이를 더욱 선명하게 합니다. 하나는 마을 안에서 솟고 다른 하나는 마을 앞에서 하늘을 가리지만, 둘 다 시선을 지면에서 위로 올려 보냅니다. MoMA는 이런 요소와 하늘 중앙의 소용돌이가 함께 그림의 균형을 이룬다고 봅니다.\n\n힘차게 굽이치는 파란 띠 가운데에서도 어디에 서서 풍경을 바라보는 듯한 느낌이 드는 것은 이런 단서들 덕분입니다. 높이가 전혀 다른 두 수직선을 함께 보면 아주 가까운 곳과 멀리 있는 곳이 한 장면 안에서 서로 위치를 알려 줍니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "STAR_CU_023",
+      "STAR_CU_025",
+      "STAR_CU_026",
+      "STAR_CU_027",
+      "STAR_CU_028",
+      "STAR_CU_029"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_022",
+      "STAR_REL_023",
+      "STAR_REL_027",
+      "STAR_REL_028"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_MEANING_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "사이프러스가 이어 주는 두 세계",
+    "docent": "왼쪽의 사이프러스는 땅에서 자라지만 끝이 하늘 위까지 닿을 듯합니다. 불꽃처럼 가늘어지는 모양 때문에 시선이 나무의 몸을 따라 위로 올라갑니다. MoMA는 이렇게 땅과 하늘을 잇는 모습에서 삶과 죽음 사이의 다리를 읽을 수 있다고 소개합니다.\n\n사이프러스가 묘지나 애도를 떠올리게 하는 나무로 여겨져 왔다는 점도 그런 해석을 뒷받침합니다. 미술관의 해석을 떠올리면 화면에서 가장 어두운 나무가 밝은 별과 만나는 모습이 더욱 인상적으로 다가옵니다. 불꽃처럼 흔들리는 윤곽은 하늘의 굽이치는 선과도 어우러집니다.\n\n아래의 마을과 위의 별 사이에 놓인 나무는 풍경의 일부이면서 삶과 죽음에 관한 생각을 불러일으키는 소재가 됩니다. 이처럼 평범한 자연의 한 부분에서도 여러 의미를 발견할 수 있다는 점이 이 그림을 오래 바라보게 합니다. 나무가 지닌 문화적 의미를 알고 나면, 마을과 별을 함께 바라보는 감상에도 깊이가 더해집니다.",
+    "character_count": 461,
+    "selected_unit_ids": [
+      "STAR_CU_025",
+      "STAR_CU_028",
+      "STAR_CU_030",
+      "STAR_CU_031"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_022",
+      "STAR_REL_025",
+      "STAR_REL_026"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_MEANING_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "사이프러스가 이어 주는 두 세계",
+    "docent": "MoMA는 사이프러스의 모습에서 삶과 죽음을 잇는 다리를 떠올립니다. 먼저 나무는 화면의 땅 쪽에서 위쪽으로 솟아 하늘에 닿을 듯합니다. 어두운 나무의 윤곽은 땅에서 밝은 별이 있는 하늘로 시선을 이끕니다. 여기에 사이프러스가 묘지와 애도의 나무로 여겨져 왔다는 문화적 맥락을 더하면, 그 연결은 두 세계 사이의 다리처럼 다가옵니다.\n\nMoMA가 함께 소개한 고흐의 글에는 기차를 타고 다른 도시에 가듯 죽음을 거쳐 별로 간다는 비유도 나옵니다. 고흐의 글에서는 별과 죽음이 여행의 이미지로 이어집니다. 미술관이 소개한 나무의 상징과 이 비유를 함께 떠올리면 밤하늘을 바라보는 또 하나의 관점이 열립니다.\n\n이러한 상징적 읽기는 나무의 어두운 색과 별의 밝은 빛이 만드는 대비에서도 더욱 풍부해집니다. 이 나무는 흔들리는 밤 풍경의 일부이면서 삶과 죽음에 관한 생각을 불러일으키는 모습으로도 다가옵니다. 그 상징은 화면의 구체적인 형태에서 출발합니다.",
+    "character_count": 476,
+    "selected_unit_ids": [
+      "STAR_CU_025",
+      "STAR_CU_028",
+      "STAR_CU_030",
+      "STAR_CU_031"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_022",
+      "STAR_REL_025",
+      "STAR_REL_026"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_TECHNIQUE_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "풍경을 보면서 물감도 보이는 순간",
+    "docent": "멀리서는 하늘의 밝은 파랑이 물결처럼 지나갑니다. 조금 가까이 보면 그 물결은 여러 개의 짧고 두꺼운 붓자국이 이어져 생긴 모양입니다. 고흐는 짙은 파랑과 선명한 노랑을 칠하면서 물감을 바른 손의 흔적도 드러나게 두었습니다.\n\n밤하늘이 움직이는 것처럼 느껴지는 동안에도 캔버스에 남은 물감의 두께를 함께 볼 수 있지요. 한 획을 가까이 따르면 그어진 자국이 먼저 보이고, 떨어져서 그 자국을 이웃한 획들과 함께 보면 다시 큰 흐름이 나타납니다. 이 작품에서 물감은 바깥 풍경을 보여 주면서 동시에 그 자체의 질감도 드러냅니다.\n\n하늘을 그린다는 것은 여기서 색을 부드럽게 섞어 붓자국을 없애는 일이 아니었습니다. 두껍게 칠한 부분에서는 붓이 지나간 방향과 물감의 질감이 함께 드러납니다. 여러 번의 손 움직임을 화면에 남겨 두어서, 눈에 보이지 않는 밤의 움직임을 손으로 칠한 자국에서 느낄 수 있게 한 것입니다.",
+    "character_count": 455,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_011",
+      "STAR_CU_032",
+      "STAR_CU_033"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_010",
+      "STAR_REL_030"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_TECHNIQUE_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "풍경을 보면서 물감도 보이는 순간",
+    "docent": "하늘의 큰 소용돌이는 캔버스 위에 남은 작은 획들이 이어져 생깁니다. 가까이서 보이는 짧은 획은 저마다 방향이 있고, 물감이 두껍게 남은 자리에는 평평한 천 위에 작은 굴곡도 생깁니다. 이처럼 물감을 두껍게 얹는 방식을 임파스토라고 합니다. 이 작품에서는 획이 이어지는 방향과 물감이 남긴 높이가 서로 다른 역할을 합니다.\n\n여러 방향의 파란 획을 한꺼번에 바라보면 밤하늘의 움직임이 느껴지고, 그중 한 획을 가까이 보면 화가가 물감을 밀어 놓은 표면의 결이 보입니다. 파랑과 노랑의 차이도 풍경의 밝고 어두운 곳을 나누면서 서로 다른 물감이 닿아 있는 자리를 드러냅니다.\n\n이처럼 물감은 자연의 모습을 전하는 동시에 그 자체의 질감도 드러냅니다. 소용돌이의 바깥에서 파란 획 하나를 고르면, 그 자국은 하늘이 흘러가는 방향을 알리는 동시에 물감이 솟은 모양을 남깁니다. 두껍게 남은 붓질에는 그려진 하늘의 흐름과, 화면에 하늘을 만들어 낸 손의 움직임이 함께 보입니다.",
+    "character_count": 487,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_011",
+      "STAR_CU_032",
+      "STAR_CU_033"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_010",
+      "STAR_REL_030"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_BACKGROUND_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "어두운 시골에서 다채로운 밤에 이른 화풍",
+    "docent": "고흐가 초기에 그린 네덜란드의 시골 풍경과 농민의 모습에는 어두운 색이 많이 쓰였습니다. 1886년 파리로 옮긴 뒤에는 인상주의와 쇠라 같은 화가들의 그림을 만났고, 자기 그림의 색도 더 밝아졌습니다. 붓은 전보다 자유롭게 움직였고 화면에 칠한 물감의 흔적도 눈에 띄게 드러났습니다.\n\n몇 년 뒤 남부 프랑스에서 그린 이 그림에는 짙은 파랑 사이로 선명한 노랑이 들어 있고, 하늘 전체에 짧고 힘찬 붓질이 남아 있습니다. 초기의 고흐도 시골과 자연에 관심을 두었지만, 그 관심을 화면에 옮기는 색과 손길은 달라졌습니다.\n\n밤하늘인데도 이토록 여러 색이 보이는 이유 하나를 그 변화에서 찾을 수 있습니다. 지금 보이는 밝은 색과 빠른 붓자국에는 그동안 달라진 작업 방식이 함께 드러납니다. 자연은 계속 그림의 중요한 대상이었고, 그 대상을 보는 사람에게 어떻게 전할지는 고흐가 다른 그림을 만나고 작업을 해 나가면서 바뀌었습니다.",
+    "character_count": 463,
+    "selected_unit_ids": [
+      "STAR_CU_032",
+      "STAR_CU_038",
+      "STAR_CU_039"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_035",
+      "STAR_REL_036"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_REFLECTION_BACKGROUND_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "REFLECTION",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "어두운 시골에서 다채로운 밤에 이른 화풍",
+    "docent": "네덜란드에서 농민과 시골을 어두운 색으로 그리던 고흐는 1886년 파리에 가서 인상주의와 신인상주의를 접했습니다. 이러한 새로운 회화 경향을 접하면서, 고흐 자신의 화면은 밝아지고 붓질은 자유로워졌습니다. 1888년 프랑스 남부의 시골로 옮긴 뒤에도 파리에서 발전시킨 색과 물감에 대한 관심은 이어졌습니다.\n\n이 그림에서는 그 관심이 고흐 자신의 표현으로 바뀐 모습을 볼 수 있습니다. 남부의 밤하늘을 이루는 파랑과 노랑은 짧고 두꺼운 획을 따라 요동칩니다. 점묘적 화면이 색점을 모아 장면을 만든다면, 여기서는 획의 방향과 두께가 큰 움직임을 만듭니다.\n\nMoMA는 자연을 보면서 느낀 감정까지 대담한 색과 이미지로 표현한 화풍을 후기인상주의라는 맥락에서 설명합니다. 그 말은 이 하늘을 단순히 한 유파의 예로 묶는 데서 그치지 않습니다. 다른 화가들의 작품을 통해 발견한 표현의 가능성이 계속 그려 온 시골 풍경을 새로 표현할 수 있는 수단이 되었음을 보여 줍니다.",
+    "character_count": 486,
+    "selected_unit_ids": [
+      "STAR_CU_032",
+      "STAR_CU_034",
+      "STAR_CU_038",
+      "STAR_CU_039",
+      "STAR_CU_040",
+      "STAR_CU_041"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_035",
+      "STAR_REL_036",
+      "STAR_REL_037"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_VISUAL_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "VISUAL",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "달로 들어간 시선과 마을로 들어간 시선",
+    "docent": "이 그림을 함께 볼 때 한 사람은 오른쪽의 노란 초승달을 먼저 보고, 또 한 사람은 왼쪽의 검푸른 나무부터 볼 수 있습니다. 달은 밝은 고리에 둘러싸여 하늘 높은 곳에서 빛나고, 나무는 화면 맨 아래부터 뾰족하게 올라와 밝은 하늘을 가릅니다. 화면 가운데 아래에는 그 두 곳과 멀리 떨어진 작은 교회 첨탑도 있습니다.\n\n나무 끝이 위로 쭉 뻗어 있다면, 첨탑 끝은 지평선을 조금 넘어섭니다. 먼저 달을 본 눈에는 밝은 별이 이어질 수 있고, 나무를 먼저 본 눈에는 그 뒤에 숨듯 자리한 마을이 보일 수 있습니다. 어느 쪽 이야기로 시작하더라도 화면 안에 각자의 시선을 잡아끈 모양이 남아 있습니다.\n\n첫눈에 들어온 부분이 다르면 같은 그림도 서로 다른 순서로 감상하게 됩니다. 달의 밝기와 나무의 크기, 첨탑의 뾰족한 모양은 각각 다른 첫인상을 만드는 요소입니다. 서로 먼저 눈에 들어온 부분을 이야기하면 혼자 볼 때 지나쳤던 풍경까지 발견할 수 있습니다.",
+    "character_count": 479,
+    "selected_unit_ids": [
+      "STAR_CU_015",
+      "STAR_CU_023",
+      "STAR_CU_025",
+      "STAR_CU_027"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_VISUAL_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "VISUAL",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "달로 들어간 시선과 마을로 들어간 시선",
+    "docent": "먼저 다가오는 부분이 서로 다른 데에는 밝기뿐 아니라 크기와 윤곽도 시선을 끌기 때문입니다. 오른쪽 위 초승달은 넓고 환한 고리로 짙은 하늘과 차이를 만들고, 왼쪽 사이프러스는 어두워도 높이와 실루엣이 강해 시선을 끕니다. 마을의 첨탑은 높이가 작지만 지붕의 연속을 끊고 지평선 위로 올라오는 덕에 눈에 띌 수 있습니다.\n\n마을을 먼저 본 사람이라면 창의 작은 노란 네모부터 밤하늘의 노랑을 알아차렸을 수 있습니다. 달에서 출발한 사람이라면 그 주위를 도는 둥근 선에서 가운데의 큰 소용돌이로 눈이 이어졌을지도 모릅니다. 한 사람은 밝기의 차이에 먼저 주목하고, 다른 사람은 반복되거나 솟아오르는 윤곽을 단서로 삼은 셈입니다.\n\n커다란 나무와 작은 첨탑이 모두 위로 솟는다는 점에 주목한 사람도 있을 수 있습니다. 두 사람이 각자의 첫인상을 견주어 보면 이 화면에 밝은 천체뿐 아니라 어두운 나무와 작은 첨탑도 시선을 모으는 곳으로 놓여 있다는 점이 또렷해집니다.",
+    "character_count": 483,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_015",
+      "STAR_CU_022",
+      "STAR_CU_023",
+      "STAR_CU_025",
+      "STAR_CU_027"
+    ],
+    "selected_relation_ids": [],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_MEANING_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "MEANING",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "같은 소용돌이에서 읽는 활기와 긴장",
+    "docent": "같은 하늘을 본 두 사람이 한쪽은 활기차다고, 다른 쪽은 마음이 조금 조여 온다고 말할 수 있습니다. 화면 오른쪽의 초승달부터 보았다면 노란빛이 둥글게 퍼지는 자리가 밤을 환하게 열어 주는 듯합니다. 눈이 가운데의 큰 소용돌이에 오래 머물렀다면, 파란 띠가 한꺼번에 말려 드는 모습이 먼저 기억에 남을 수 있지요.\n\nMoMA의 앤 템킨은 그 움직임이 고흐의 상상 속 혼란을 보여 줄 수 있다고 보았습니다. 이 해석과 함께 각자가 느낀 인상을 떠올리며, 서로의 느낌에 가까운 장면을 찾아볼 수 있습니다. 달의 노랑 가까이에도 파란색이 있고, 소용돌이 주변에도 동그랗고 밝은 별이 있습니다.\n\n한 사람은 밝은 빛이 여기저기 이어지는 모습을, 다른 사람은 그 사이에서 큰 물결이 방향을 바꾸는 모습을 더 강하게 느꼈을 수 있습니다. 처음 느낀 기분을 만든 부분이 어디였는지 알면 상대가 말한 활기나 긴장도 그림 속에서 따라가 볼 수 있습니다.",
+    "character_count": 468,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_015",
+      "STAR_CU_035"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_032"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_MEANING_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "MEANING",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "같은 소용돌이에서 읽는 활기와 긴장",
+    "docent": "같은 소용돌이를 두고 누군가는 밤의 활기를, 다른 사람은 긴장을 이야기할 수 있습니다. 활기를 느낀 사람은 오른쪽 초승달과 밝은 고리가 만드는 환한 인상을 먼저 볼 수 있습니다. 긴장을 느낀 사람은 가운데의 파란 띠가 크게 굽이치는 데다, 왼쪽의 어두운 사이프러스가 그 흐름 앞에 커다랗게 서 있는 모습에 더 주목할 수 있습니다.\n\n두 감상을 비교할 때 마을도 좋은 기준입니다. 지붕의 직선과 낮게 모인 집을 함께 보면 하늘과의 대비가 커지고, 하늘 안에서도 밝은 고리의 질서와 중앙 띠의 강한 움직임이 따로 느껴집니다. MoMA의 앤 템킨이 소용돌이에서 화가의 상상 속 혼란을 읽은 것도 이 화면에 대한 한 가지 해석입니다.\n\n함께 보고 난 뒤 긴장이나 활기 중 무엇이 먼저 다가왔는지에 더해, 하늘만 보았는지 마을까지 보았는지를 나누면 서로의 느낌이 어디에서 시작되었는지 자연스럽게 이해할 수 있습니다. 화면의 어느 부분에 주목하느냐에 따라 같은 소용돌이의 인상도 달라집니다.",
+    "character_count": 492,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_014",
+      "STAR_CU_015",
+      "STAR_CU_021",
+      "STAR_CU_027",
+      "STAR_CU_035"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_013",
+      "STAR_REL_015",
+      "STAR_REL_032"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_TECHNIQUE_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "TECHNIQUE",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "둥글게 도는 획과 각을 잡는 선",
+    "docent": "초승달 둘레에는 붓이 둥글게 돌아간 자국이 있고, 하늘 가운데에는 짧은 파란 획들이 쌓여 큰 흐름을 만듭니다. 눈을 아래로 내리면 지붕과 벽을 그은 곧은 선이 나옵니다. 몇몇 집에 칠한 노란 불빛마저 둥글게 번지기보다 네모로 남아 있습니다. 같은 그림 안에서 붓이 어떻게 달리 움직였는지 이야기하기 좋은 두 곳입니다.\n\n달 주변에서는 선들이 빛을 여러 겹 둘러싸고, 집 주변에서는 선이 모서리를 잡아 주어 건물의 위치를 알아보기 쉽습니다. 누군가는 달 근처의 둥근 자국을 골라 화면이 어떻게 움직이는 듯 보이는지 말할 수 있고, 다른 누군가는 지붕의 선을 들어 그 아래가 왜 차분한지 설명할 수 있습니다.\n\n집에서는 윤곽이 멈추는 곳이 분명하고 달 둘레에서는 둥근 색 띠가 그 바깥으로 이어집니다. 시선이 갔던 두 곳을 함께 놓으면 하늘과 땅의 분위기 차이가 어떤 모양의 선을 어떻게 모았느냐와 관련된다는 점이 눈에 띕니다.",
+    "character_count": 461,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_011",
+      "STAR_CU_018",
+      "STAR_CU_021",
+      "STAR_CU_022"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_010",
+      "STAR_REL_014",
+      "STAR_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_TECHNIQUE_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "TECHNIQUE",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "둥글게 도는 획과 각을 잡는 선",
+    "docent": "하늘과 마을을 함께 본 사람들은 붓이 남긴 자국과 사물의 경계 중 무엇에 더 주목했는지 이야기할 수 있습니다. 하늘에는 짧고 두껍게 놓인 획들이 이어져 소용돌이의 움직임을 만듭니다. 오른쪽 위 초승달 둘레에서 색이 바뀌며 이어지는 원형 획은 달의 경계 너머까지 빛이 퍼지는 효과를 냅니다.\n\n마을에서는 수평선과 수직선, 지붕의 사선이 모여 각각의 집 윤곽을 잡습니다. 어두운 집에 놓인 노랑도 창문의 네모 안에 담깁니다. 두 구역에서 붓질이 맡는 역할은 이렇게 달라집니다. 달 둘레의 선은 형태 바깥으로 빛을 펼치고, 집의 선은 색과 형태가 어디에서 끝나는지를 알려 줍니다.\n\n마을에서 눈에 띄는 선은 각각의 사물을 알아보는 단서이고, 하늘에서 눈에 띄는 자국은 여러 획을 한 번에 볼 때 운동감을 전합니다. 달 둘레에서는 눈이 노란 면에서 푸른 하늘까지 옮겨 가고, 창에서는 사각형의 모서리를 만나는 곳에서 한 번 멈춥니다. 같은 노랑이나 선을 보았다는 이야기에서도 어떤 표현 효과를 먼저 알아챘는지 비교할 수 있습니다.",
+    "character_count": 516,
+    "selected_unit_ids": [
+      "STAR_CU_009",
+      "STAR_CU_011",
+      "STAR_CU_018",
+      "STAR_CU_021",
+      "STAR_CU_022",
+      "STAR_CU_032"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_010",
+      "STAR_REL_014",
+      "STAR_REL_020"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_BACKGROUND_BASIC",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "BACKGROUND",
+    "how": "BASIC",
+    "context": null,
+    "viewing_theme": "프랑스의 창밖과 네덜란드풍 첨탑",
+    "docent": "이 그림의 시작은 프랑스 남부 생레미에서 고흐가 머문 방의 창밖이었습니다. 그런데 언덕 아래 작은 마을은 그 창문에서 볼 수 없었습니다. 고흐가 다른 풍경을 바탕으로 화면에 들여온 모습입니다. 마을 한가운데에는 뾰족한 교회 첨탑도 있습니다.\n\n그 모양은 프랑스보다 고흐의 고향 네덜란드에서 흔한 교회를 닮았습니다. 한 사람은 그림에서 남부 프랑스의 창을, 또 한 사람은 그 창에서 볼 수 없었던 마을을 이야기의 출발로 삼을 수 있습니다. 지붕들 사이에서 올라오는 첨탑은 작은 부분인데도 그림에 서로 다른 장소가 만나고 있음을 알아보기 좋은 자리입니다.\n\n이 이야기를 알고 나면 그림 속 모든 곳을 한 마을 지도에 맞춰 보고 싶은 마음도 달라집니다. 작은 첨탑은 고흐가 지냈던 여러 장소를 이야기하는 출발점이 됩니다. 생레미의 풍경과 네덜란드풍 교회를 함께 살펴보면, 한 장의 그림에 서로 다른 장소의 인상이 어우러지는 방식이 흥미롭게 다가옵니다.",
+    "character_count": 473,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_004",
+      "STAR_CU_007",
+      "STAR_CU_023",
+      "STAR_CU_024"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_003",
+      "STAR_REL_007",
+      "STAR_REL_021"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  },
+  {
+    "docent_id": "starry_night_SOCIAL_BACKGROUND_ADVANCED",
+    "artwork_id": "starry_night",
+    "artwork_title_ko": "별이 빛나는 밤",
+    "artwork_title_en": "The Starry Night",
+    "why": "SOCIAL",
+    "what": "BACKGROUND",
+    "how": "ADVANCED",
+    "context": null,
+    "viewing_theme": "프랑스의 창밖과 네덜란드풍 첨탑",
+    "docent": "생레미의 요양원은 이 그림이 시작된 장소입니다. 그러나 그림이 어느 한 전망을 그대로 옮긴 것인지 살펴보면 장소의 단서가 서로 달라집니다. 언덕 아래 마을은 그 창에서 보이지 않아 다른 풍경을 바탕으로 했고, 왼쪽 사이프러스는 실제보다 화면에서 더 가까이 다가옵니다.\n\n중앙의 교회 첨탑은 고흐의 고향 네덜란드에서 흔한 형태를 닮았다고 설명됩니다. 창밖에서 본 생레미의 풍경과 고향 네덜란드를 연상시키는 첨탑이 한 화면에서 만납니다. 작은 교회는 고흐가 지내 온 여러 장소를 함께 생각하게 하는 흥미로운 부분입니다.\n\n함께 보는 사람 중 마을을 처음부터 프랑스 풍경으로 여겼던 사람과 첨탑에서 다른 곳을 떠올렸던 사람은 각자 눈에 들어온 풍경의 특징을 나눌 수 있습니다. 두 설명을 함께 듣고 다시 보면, 실제로 바라본 풍경과 화가가 새롭게 구성한 풍경이 어떻게 어우러지는지 한층 또렷하게 다가옵니다. 작은 마을은 그 차이를 보여 주는 중요한 단서입니다.",
+    "character_count": 478,
+    "selected_unit_ids": [
+      "STAR_CU_001",
+      "STAR_CU_004",
+      "STAR_CU_005",
+      "STAR_CU_007",
+      "STAR_CU_023",
+      "STAR_CU_024"
+    ],
+    "selected_relation_ids": [
+      "STAR_REL_003",
+      "STAR_REL_004",
+      "STAR_REL_007",
+      "STAR_REL_021"
+    ],
+    "version": "2.0.0",
+    "review_status": "self_reviewed"
+  }
+]

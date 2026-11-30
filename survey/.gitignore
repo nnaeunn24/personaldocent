@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.local/
+.vercel/
+runtime/
+*.sqlite*
+*.db
+*.csv
+*.dump
