@@ -1,39 +1,46 @@
-"""Validate the eight agreed synthetic cases using one Free-tier call per case."""
+"""Compare two artworks with one fixed profile and synthetic context variants."""
 
 import argparse
 import json
 import time
 from pathlib import Path
 
+from .context_policy import generalize_context
 from .study import PERSONALIZED, generate_adaptation
 
-CASES = [
-    ("bedroom", "REFLECTION", "MEANING", "BASIC", "최근 이별을 경험했어요."),
-    ("bedroom", "REFLECTION", "MEANING", "BASIC", "새로운 시작을 앞두고 있어요."),
-    ("bedroom", "DISCOVERY", "VISUAL", "BASIC", "새로운 시작을 앞두고 있어요."),
-    ("bedroom", "DISCOVERY", "VISUAL", "BASIC", "요즘 너무 지쳐 있어요."),
-    ("starry_night", "REFLECTION", "MEANING", "ADVANCED", "앞으로의 진로가 고민돼요."),
-    ("starry_night", "REFLECTION", "MEANING", "ADVANCED", "최근 이별을 경험했어요."),
-    ("starry_night", "RELAXATION", "VISUAL", "BASIC", "요즘 너무 지쳐 있어요."),
-    ("starry_night", "DISCOVERY", "TECHNIQUE", "ADVANCED", "그림을 그리는 방법에 관심이 있어요."),
-]
+CONTEXTS = (
+    "최근 남자친구와 헤어졌어요. 아직 마음이 복잡하고 혼자 있는 시간이 낯설어요.",
+    "시험이 끝나서 홀가분해요.",
+    "새로운 시작을 앞두고 있어서 기대되면서도 걱정돼요.",
+    "요즘 일상에 지쳐서 잠시 쉬고 싶어요.",
+    "앞으로 어떤 진로를 선택해야 할지 고민하고 있어요.",
+    "",
+)
+PROFILE = {"why": "RELAXATION", "what": "MEANING", "how": "BASIC"}
+CASES = [(artwork, context) for artwork in ("bedroom", "starry_night") for context in CONTEXTS]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--free-tier-confirmed", action="store_true", required=True)
-    parser.add_argument("--cases", nargs="+", type=int, choices=range(1, 9))
+    parser.add_argument("--cases", nargs="+", type=int, choices=range(1, len(CASES) + 1))
     args = parser.parse_args()
     records = []
-    for i in args.cases or range(1, 9):
-        artwork, why, what, how, context = CASES[i - 1]
-        profile = dict(zip(("why", "what", "how"), (why, what, how)))
-        reference = PERSONALIZED[artwork, why, what, how]["docent"]
+    for i in args.cases or range(1, len(CASES) + 1):
+        artwork, context = CASES[i - 1]
+        generalized = generalize_context(context)
+        reference = PERSONALIZED[artwork, *PROFILE.values()]["docent"]
         started = time.perf_counter()
-        result = generate_adaptation(artwork, profile, context, reference, capture=True)
-        records.append({"case": i, "artwork": artwork, **profile, "context": context, "reference": reference,
-                        "elapsed_ms": round((time.perf_counter() - started) * 1000), **result})
+        if generalized:
+            result = generate_adaptation(artwork, PROFILE, generalized, reference, capture=True)
+        else:
+            result = {"calls": 0, "model": None,
+                      "context_status": "context_not_generalized" if context else "not_requested"}
+        records.append({"case": i, "artwork": artwork, **PROFILE, "context": context,
+                        "generalized": generalized, "reference": reference, **result,
+                        "served_text": result.get("text", reference),
+                        "elapsed_ms": round((time.perf_counter() - started) * 1000)})
         args.output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(i, result.get("failure") or result["context_status"], flush=True)
 

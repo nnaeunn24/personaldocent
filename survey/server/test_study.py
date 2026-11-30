@@ -110,6 +110,23 @@ class SurveyTests(unittest.TestCase):
             self.assertEqual(validate({**output, "adaptation_summary": leak}, reference, context,
                                       "The Bedroom"), {"failure": "privacy"})
 
+    def test_context_generalization_keeps_free_text_local(self):
+        from .context_adaptation import generate
+        from .context_policy import CONTEXT_THEMES, generalize_context, is_generalized_context
+        from .validate_adaptation import CONTEXTS
+
+        themes = ("relationship_change", "relief", "new_start", "rest", "direction")
+        for raw, theme in zip(CONTEXTS[:-1], themes, strict=True):
+            with self.subTest(theme=theme):
+                self.assertEqual(generalize_context(raw), CONTEXT_THEMES[theme])
+                self.assertFalse(is_generalized_context(raw))
+        self.assertEqual(generalize_context("목표를 마침내 해냈어요."), CONTEXT_THEMES["achievement"])
+        self.assertEqual(generalize_context("요즘 혼자 보내는 시간이 낯설어요."), CONTEXT_THEMES["solitude"])
+        for raw in ("", "전공 수업을 들었어요.", "쉬고 싶어요. test@example.invalid"):
+            self.assertIsNone(generalize_context(raw))
+        self.assertEqual(generate("The Bedroom", self.profile, CONTEXTS[0], ""),
+                         {"calls": 0, "model": None, "failure": "context_not_generalized"})
+
     def test_hosted_modes_skip_context_even_with_both_generators_enabled(self):
         for index, study_mode in enumerate(("pilot", "research"), 1):
             owner = str(index) * 32

@@ -126,6 +126,9 @@ try {
   assert.ok(consentVisibleMs < 500, `Consent screen took ${consentVisibleMs}ms to appear.`);
   assert.equal(openCompleted, false);
   await timingPage.locator('.content[aria-busy="false"]').waitFor();
+  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
   await timingPage.locator('.agreement').click();
   await timingPage.getByRole('button', { name: '동의하고 계속하기' }).click();
   for (let index = 0; index < 3; index++) {
@@ -133,9 +136,10 @@ try {
     await timingPage.getByRole('button', { name: '다음', exact: true }).click();
   }
   await timingPage.locator('textarea').waitFor();
-  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 1);
-  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 1);
-  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 1);
+  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
+  assert.equal(await timingPage.locator('.context-disclosure p').count(), 2);
   await timingPage.close();
   console.log(`Consent screen displayed in ${Math.round(consentVisibleMs)}ms while initialization was pending.`);
   await text('müze.').waitFor();

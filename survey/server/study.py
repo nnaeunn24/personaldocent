@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from .context_adaptation import VERSION as ADAPTATION_VERSION
-from .context_policy import is_generalized_context
+from .context_policy import generalize_context, is_generalized_context
 from .hybrid_adapter import DEFAULT_MODEL, VERSION as HYBRID_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +127,8 @@ def generate_existing(artwork, profile, context, reference):
 
 
 def generate_adaptation(artwork, profile, context, reference, **options):
+    if mode() == "development" and not is_generalized_context(context):
+        context = generalize_context(context)
     if mode() != "development" and (not hosted_context_disclosure() or not is_generalized_context(context)):
         return {"calls": 0, "model": None, "failure": "context_not_generalized"}
     generator_path()

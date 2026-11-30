@@ -380,12 +380,9 @@ function App() {
       {context === null && current.contextUsed && <p className="hint">{profileChanged ? contextCopy.reenter : contextCopy.kept}</p>}
       <textarea aria-label={contextCopy.inputLabel} maxLength="500" value={context ?? ''} onChange={event => setContext(event.target.value)}
         placeholder={contextCopy.placeholder} />
-      <p className="hint">{contextCopy.footnote}</p>
-      {disclosure && <div className="context-disclosure" aria-label="개인정보 및 Google Gemini 처리 안내">
-        <p>{disclosure.retention}</p>
-        <p>{disclosure.access}</p>
-        <p>{disclosure.provider_terms}</p>
-      </div>}
+      <div className="context-disclosure">
+        {contextCopy.footnotes.map(text => <p key={text}>{text}</p>)}
+      </div>
       <Button outline disabled={busy} onClick={() => prepare('')}>{buttons.skip}</Button></>;
     footer = next(() => prepare(context), prepared
       ? profileChanged && current.contextUsed && context === null
