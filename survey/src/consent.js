@@ -12,7 +12,6 @@ export const consent = {
   contextUse: '입력한 내용은 연구 분석을 위해 저장되며, 개인화 도슨트 생성을 위해 사전에 정의된 일반적인 감상 맥락으로 변환될 수 있습니다. 변환된 감상 맥락은 외부 AI 서비스(Google Gemini API)에 전송되며, 전송된 내용과 생성 결과는 해당 서비스의 품질 개선 및 검토에 활용될 수 있습니다.',
   contextPrivacy: '이름, 연락처 등 개인을 식별할 수 있는 정보나 민감한 개인정보 및 타인의 개인정보는 입력하지 말아 주세요. 해당 문항에 응답하지 않아도 설문에 참여할 수 있습니다.',
   eligibility: '이 파일럿은 한국 내 만 18세 이상만 참여할 수 있습니다. 아래에 동의하면 이 조건을 충족함을 함께 확인합니다.',
-  contact: '연구 참여 및 개인정보 처리 문의',
   contextRetention: '보관 및 파기',
   contextAccess: '열람 권한',
   contextProvider: 'Google Gemini 데이터 처리',

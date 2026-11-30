@@ -176,7 +176,6 @@ class SurveyTests(unittest.TestCase):
             "SURVEY_CONTEXT_APPROVED_CONSENT_VERSION": "dev-3",
             "SURVEY_CONTEXT_RETENTION": "test", "SURVEY_CONTEXT_ACCESS": "test",
             "SURVEY_CONTEXT_PROVIDER_TERMS": "test",
-            "SURVEY_CONTEXT_CONTACT": "test",
         }
         with (
             patch.dict(os.environ, env),
@@ -212,11 +211,6 @@ class SurveyTests(unittest.TestCase):
                 with self.assertRaises(StudyError) as disabled:
                     handle(requested, "Bearer test")
                 self.assertEqual(disabled.exception.status, 503)
-                hosted.assert_not_called()
-            with patch.dict(os.environ, {"SURVEY_CONTEXT_CONTACT": ""}):
-                with self.assertRaises(StudyError) as no_contact:
-                    handle(requested, "Bearer test")
-                self.assertEqual(no_contact.exception.status, 503)
                 hosted.assert_not_called()
             with self.assertRaises(StudyError):
                 handle({**requested, "eligible": False}, "Bearer test")

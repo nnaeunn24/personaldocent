@@ -142,7 +142,7 @@ def hosted_context_disclosure():
             or os.getenv("SURVEY_CONTEXT_APPROVED_CONSENT_VERSION") != consent_version()):
         return None
     policy = {key: os.getenv(f"SURVEY_CONTEXT_{key.upper()}", "").strip()
-              for key in ("retention", "access", "provider_terms", "contact")}
+              for key in ("retention", "access", "provider_terms")}
     return policy if all(policy.values()) else None
 
 

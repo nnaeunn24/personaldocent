@@ -354,7 +354,6 @@ function App() {
         <p>{consent.contextRetention} · {disclosure.retention}</p>
         <p>{consent.contextAccess} · {disclosure.access}</p>
         <p>{consent.contextProvider} · {disclosure.provider_terms}</p>
-        <p>{consent.contact} · {disclosure.contact}</p>
         <p>{consent.eligibility}</p>
       </>}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
