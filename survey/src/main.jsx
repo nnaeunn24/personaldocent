@@ -340,26 +340,18 @@ function App() {
     {busy && isIntent ? buttons.saving : text}
   </Button>;
 
+
   if (step === 'consent') {
     contents = <>{title(consent.title)}
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
-      <section className="consent-details">
-        <h2>{consent.detailsTitle}</h2>
-        <ul>{(disclosure ? consent.contextDetails : consent.details).map(text => <li key={text}>{text}</li>)}</ul>
-      </section>
-      
-      {disclosure && <>
-        <p>자유서술은 선택 사항이며, 본인이나 타인의 개인정보 및 민감정보는 입력하지 말아 주세요. {consent.contextUse}</p>
-        <p>응답은 연구팀만 열람하며, 프로젝트 종료 후 3개월 이내에 파기합니다.</p>
-      </>}
-
       {consent.closing.map(text => <p key={text}>{text}</p>)}
       {canResetDevelopmentSession(current.mode) &&
         <p className="notice">{consent.developmentNotice}{hasContext && consent.developmentContextSuffix}</p>}
       {!configured && <p role="alert">{canResetDevelopmentSession(current.mode)
         ? consent.versionMismatch : clientErrors.consentUnavailable}</p>}
       <label className={agreed ? 'choice agreement chosen' : 'choice agreement'}>
-        <span>{consent.agreement}</span><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
+        <span>{consent.agreement}</span>
+        <input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
         <img alt="" width="17" height="17" src={agreed ? '/assets/radio-selected.svg' : '/assets/radio.svg'} />
       </label></>;
     footer = next(() => move('why', { consent: true }),
