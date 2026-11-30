@@ -429,7 +429,9 @@ function App() {
       <Question text={<label htmlFor="preference-reason">{whyText} <span className="optional">{finalCopy.optional}</span></label>}>
         <textarea id="preference-reason" placeholder={finalCopy.placeholder} value={draft.reason} maxLength="2000" onChange={event => set('reason', event.target.value)} />
       </Question></>;
-    footer = next(() => perform('preview_attempt', { draft: local.current }), !draft.preferred);
+    footer = next(() => perform('preview_attempt', {
+      draft: local.current, context: preparedContext.current, presentations: current.presentations,
+    }), !draft.preferred);
   }
 
   return <main className={isView ? 'screen viewing' : profileQuestion ? 'screen personalization'

@@ -234,6 +234,56 @@ class SurveyTests(unittest.TestCase):
             personal = next(item for item in row["attempt_snapshot"]["presentations"] if item["condition"] == "personalized")
             self.assertEqual(personal["fallback_reason"], "quota")
 
+    def test_preview_reclaims_only_the_matching_attempt_and_preserves_ratings(self):
+        first_id = "aba1c04d-19ec-4b05-a578-45b26bc5f062"
+        other_id = "aa17e3f5-d34c-4f03-a9dd-bef5f795155c"
+        next_id = "c1e0aafe-5ae1-4f79-bbc7-f13e899443fa"
+        opened = handle({
+            "action": "open_attempt", "attemptId": first_id, "session": self.owner,
+            "consentVersion": consent_version(),
+        }, "")
+        prepared = handle({
+            "action": "prepare_attempt", "attemptId": first_id, "session": self.owner,
+            "consentVersion": consent_version(), "consent": True, "context": "",
+            "revision": opened["revision"],
+            "draft": {**opened["draft"], "consent": True, "step": "how", "profile": self.profile},
+        }, "")
+        ratings = {letter: dict.fromkeys(ITEMS, 5) for letter in "AB"}
+        draft = {**prepared["draft"], "consent": True, "step": "final", "profile": self.profile,
+                 "ratings": ratings, "preferred": "A", "reason": "응답 보존 확인"}
+        snapshot_before = LocalStore(self.owner).operation("get")["attempt_snapshot"]
+        handle({
+            "action": "open_attempt", "attemptId": other_id, "session": self.owner,
+            "consentVersion": consent_version(),
+        }, "")
+
+        request = {
+            "action": "preview_attempt", "attemptId": first_id, "session": self.owner,
+            "consentVersion": consent_version(), "context": "", "presentations": prepared["presentations"],
+            "draft": draft, "revision": prepared["revision"],
+        }
+        revealed = handle(request, "")
+        self.assertIn(revealed["personalizedLabel"], ("A", "B"))
+        row = LocalStore(self.owner).operation("get")
+        self.assertEqual(row["attempt_id"], first_id)
+        self.assertEqual(row["revision"], prepared["revision"])
+        self.assertEqual(row["attempt_snapshot"], snapshot_before)
+        self.assertEqual(draft["ratings"], ratings)
+
+        handle({
+            "action": "open_attempt", "attemptId": next_id, "session": self.owner,
+            "consentVersion": consent_version(),
+        }, "")
+        mismatched = {**request, "presentations": [
+            {**prepared["presentations"][0], "docent_text": "다른 설명"},
+            prepared["presentations"][1],
+        ]}
+        with self.assertRaises(StudyError) as conflict:
+            handle(mismatched, "")
+        self.assertEqual(conflict.exception.status, 409)
+        self.assertEqual(LocalStore(self.owner).operation("get")["attempt_id"], next_id)
+        self.assertEqual(draft["ratings"], ratings)
+
     def test_replaying_a_lost_save_acknowledgement_does_not_advance_revision(self):
         opened = handle({"action": "start", "session": self.owner}, "")
         opened = handle({"action": "consent", "session": self.owner, "revision": opened["revision"],

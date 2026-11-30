@@ -34,7 +34,31 @@ def attempt_request(store, action, body, version, *, development, hosted_context
 
     if action == "open_attempt":
         return state(operation("open", draft=initial_state()))
-    row = operation("get")
+    preview = action == "preview_attempt"
+    preview_values = {}
+    if preview:
+        raw = body.get("draft")
+        if not isinstance(raw, dict):
+            raise StudyError("설문 응답을 확인해 주세요.")
+        previous = {**initial_state(), "consent": True, "consent_version": version}
+        draft = clean_draft(raw, previous, True,
+                            allow_profile_change=True, allow_context=development or hosted_context)
+        public_presentations = body.get("presentations")
+        validate_complete(draft, public_presentations if isinstance(public_presentations, list) else [])
+        submitted_context = body.get("context") if development or hosted_context else None
+        if submitted_context is not None and (
+            not isinstance(submitted_context, str) or len(submitted_context) > 500
+            or any(ch == "\0" or 0xD800 <= ord(ch) <= 0xDFFF for ch in submitted_context)
+        ):
+            raise StudyError("감상 이야기는 500자 이내로 입력해 주세요.")
+        context = submitted_context if submitted_context and submitted_context.strip() else None
+        preview_values = {
+            "revision": body.get("revision"),
+            "preview_fingerprint": fingerprint([draft["profile"], context]),
+            "preview_profile_fingerprint": fingerprint(draft["profile"]),
+            "preview_presentations": public_presentations,
+        }
+    row = operation("get", **preview_values)
     if row["status"] == "completed":
         return state(row)
     snapshot = row.get("attempt_snapshot") or {}
@@ -59,8 +83,12 @@ def attempt_request(store, action, body, version, *, development, hosted_context
     if action != "prepare_attempt" and profile_fingerprint != snapshot["profile_fingerprint"]:
         raise StudyError("감상 질문의 응답을 확인해 주세요.")
 
-    if action == "preview_attempt":
+    if preview:
         validate_complete(draft, snapshot["presentations"])
+        if (body.get("revision") != row["revision"]
+                or preview_values["preview_fingerprint"] != snapshot["fingerprint"]
+                or preview_values["preview_presentations"] != state(row)["presentations"]):
+            raise StudyError("응답 상태가 바뀌었습니다. 현재 응답을 다시 불러와 주세요.", 409)
         return {**state(row), "personalizedLabel": next(
             item["explanation_label"] for item in snapshot["presentations"] if item["condition"] == "personalized"
         )}
@@ -80,7 +108,9 @@ def attempt_request(store, action, body, version, *, development, hosted_context
             raise StudyError("서비스 이용의도 응답을 선택해 주세요.")
         if hosted_context:
             draft["eligibility_confirmed"] = True
-        return state(operation("submit", revision=row["revision"], fingerprint=input_fingerprint,
+        if type(body.get("revision")) is not int or body["revision"] != row["revision"]:
+            raise StudyError("응답 상태가 바뀌었습니다. 현재 응답을 다시 불러와 주세요.", 409)
+        return state(operation("submit", revision=body["revision"], fingerprint=input_fingerprint,
                                draft=draft, service_intent=score, context_text=context if hosted_context else None))
 
     if snapshot.get("fingerprint") == input_fingerprint:

@@ -112,10 +112,28 @@ class LocalStore:
     def update_attempt(row, action, payload):
         if action == "open":
             if row["status"] != "completed" and row.get("attempt_id") != payload["attempt_id"]:
-                row.update(attempt_id=payload["attempt_id"], attempt_snapshot=None, prepare_token=None)
+                row.update(attempt_id=payload["attempt_id"], prepare_token=None)
+                row.pop("prepare_started", None)
             return row
         if row.get("attempt_id") != payload["attempt_id"]:
-            return {"conflict": True}
+            snapshot = row.get("attempt_snapshot") or {}
+            expected_presentations = [
+                {key: item[key] for key in ("explanation_label", "artwork_id", "docent_text")}
+                for item in snapshot.get("presentations", [])
+            ]
+            can_recover_preview = (
+                action == "get"
+                and row["status"] == "in_progress"
+                and snapshot
+                and row["revision"] == payload.get("revision")
+                and snapshot.get("fingerprint") == payload.get("preview_fingerprint")
+                and snapshot.get("profile_fingerprint") == payload.get("preview_profile_fingerprint")
+                and expected_presentations == payload.get("preview_presentations")
+            )
+            if not can_recover_preview:
+                return {"conflict": True}
+            row.update(attempt_id=payload["attempt_id"], prepare_token=None)
+            row.pop("prepare_started", None)
         if action == "get" or row["status"] == "completed":
             return row
         if row["revision"] != payload["revision"]:

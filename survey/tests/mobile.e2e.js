@@ -94,6 +94,15 @@ const rate = async (letter) => {
 try {
   await page.goto(url, { waitUntil: 'networkidle' });
   await fit();
+  for (const [width, height] of [[360, 640], [375, 667], [390, 844], [393, 852], [412, 915], [430, 932]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    await fit();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `${width} × ${height}`);
+    const start = await button('설문 시작하기').boundingBox();
+    assert.ok(start.y + start.height <= height, `${width} × ${height} start button`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   const timingPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   let openCompleted = false;
   await timingPage.route('**/api/survey', async route => {

@@ -209,6 +209,7 @@ test('PostgreSQL migration allocates balanced blocks and stores private, immutab
     assert.deepEqual(await counts(), { evaluations: 2, comparisons: 1 });
     assert.deepEqual(await attempt('submit', { ...final, service_intent: 1 }), committed);
     await db.exec(await readFile(new URL('../supabase/012_survey_v7.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../supabase/013_preview_attempt_recovery.sql', import.meta.url), 'utf8'));
 
     const newScores = { PP1: 2, PP2: 4, PP3: 6, PU1: 5, CON1: 3, SAT1: 7 };
     const newDraft = {
@@ -230,8 +231,30 @@ test('PostgreSQL migration allocates balanced blocks and stores private, immutab
       await currentAttempt('claim', { revision: opened.revision, token: prepareToken });
       const preparedAttempt = await currentAttempt('prepared', {
         revision: opened.revision, token: prepareToken,
-        snapshot: { presentations: v2Presentations, fingerprint: `v${version}`, context_used: contextUsed },
+        snapshot: {
+          presentations: v2Presentations, fingerprint: `v${version}`,
+          profile_fingerprint: `profile-v${version}`, context_used: contextUsed,
+        },
       });
+      const currentPublicPresentations = v2Presentations.map(({ explanation_label, artwork_id, docent_text }) =>
+        ({ explanation_label, artwork_id, docent_text }));
+      const otherTabId = `7f80b4b1-96f8-43df-86aa-8d544112000${version === '8' ? '9' : '8'}`;
+      const otherTabAttempt = versionedAttempt(version, mode, owner, otherTabId);
+      await otherTabAttempt('open', { draft: { step: 'consent', consent: false } });
+      assert.deepEqual(await currentAttempt('get', {
+        revision: preparedAttempt.revision,
+        preview_fingerprint: `v${version}`, preview_profile_fingerprint: `profile-v${version}`,
+        preview_presentations: currentPublicPresentations.map((item, index) =>
+          index === 0 ? { ...item, docent_text: 'different docent' } : item),
+      }), { conflict: true });
+      assert.equal((await otherTabAttempt('get')).attempt_id, otherTabId);
+      const recovered = await currentAttempt('get', {
+        revision: preparedAttempt.revision,
+        preview_fingerprint: `v${version}`, preview_profile_fingerprint: `profile-v${version}`,
+        preview_presentations: currentPublicPresentations,
+      });
+      assert.equal(recovered.attempt_id, id);
+      assert.equal(recovered.revision, preparedAttempt.revision);
       const submitted = await currentAttempt('submit', {
         revision: preparedAttempt.revision,
         draft: { ...newDraft, consent_version: version === '8' ? 'dev-4' : 'dev-3' },

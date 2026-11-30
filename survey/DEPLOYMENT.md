@@ -8,7 +8,7 @@
 
 ## 2. Supabase 준비
 
-1. 기존 프로젝트라면 적용 이력과 기존 응답 백업을 확인한다. 새 프로젝트에서는 [001](supabase/001_survey.sql)부터 [012](supabase/012_survey_v7.sql)까지 번호 순서로 SQL을 적용한다. 기존 프로젝트에서는 적용되지 않은 번호만 순서대로 실행한다. 현재 버전 5/6 운영 DB는 011까지 적용한 뒤 012를 적용한다.
+1. 기존 프로젝트라면 적용 이력과 기존 응답 백업을 확인한다. 새 프로젝트에서는 [001](supabase/001_survey.sql)부터 [013](supabase/013_preview_attempt_recovery.sql)까지 번호 순서로 SQL을 적용한다. 기존 프로젝트에서는 미적용 SQL만 실행한다. 초기 013이 이미 적용된 DB에서는 `survey_attempt`의 복구 분기에 `participant.revision` 확인이 포함되어 있는지 확인하고, 빠진 경우 최신 013을 적용한다.
 2. Authentication에서 **Anonymous Sign-Ins**를 활성화한다. 참가자는 로그인 화면 없이 익명 토큰을 받는다. 진행 복구는 같은 브라우저 및 동일한 익명 세션을 기준으로 한다. [Supabase 익명 로그인](https://supabase.com/docs/guides/auth/auth-anonymous)
 3. 기존 연구 테이블의 RLS 및 권한을 유지한다. 익명 토큰에 해당하는 참가자만 서버가 읽고 쓰며, 브라우저의 `anon`·`authenticated` 역할에 연구 테이블·추출 뷰·저장 RPC 접근 권한을 부여하지 않는다. 서버 전용 서비스 역할 키만 RPC 백엔드에 설정한다.
 4. 008 적용 후 이전 버전 응답의 행 수가 유지되는지 확인한다. 새 6문항 응답은 버전 7/8의 별도 배정 블록으로 분리된다. 파일럿과 본조사는 별도 `study_mode`와 별도 배정 블록을 사용한다.
