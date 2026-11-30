@@ -28,7 +28,7 @@ EXPLICIT_PREFERENCES = {
 
 # Each rule combines signals where a standalone word would be ambiguous.
 SITUATIONS = (
-    ("relationship_change", (r"헤어졌|헤어진|헤어지고|이별을?\s*(?:겪|경험|했)|관계.{0,16}(?:달라|멀어|끝났|변했|틀어)",)),
+    ("relationship_change", (r"헤어졌|헤어진|헤어지고|헤어져|이별을?\s*(?:겪|경험|했)|관계.{0,16}(?:달라|멀어|끝났|변했|틀어)",)),
     ("direction", (r"진로|장래|전공|직업|앞으로\s*어떤\s*길", r"고민|선택|결정|모르|막막|망설")),
     ("new_start", (r"새로(?:운|이)|첫\s*(?:출근|등교)|이사|입학|입사|새\s*학기", r"시작|앞두|설레|기대|걱정|긴장|첫\s*(?:출근|등교)")),
     ("relief", (r"끝났|끝나|마쳤|마치고|마무리|끝낸", r"홀가분|후련|안도|한숨\s*돌|속이\s*시원|마음이\s*가벼")),

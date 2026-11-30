@@ -13,9 +13,9 @@ from .hybrid_adapter import CONTACT, DEFAULT_MODEL, INTERNAL_MARKUP, PLAIN_ENDIN
 VERSION = "CONTEXT_ADAPTATION_V1"
 SCHEMA = {
     "type": "object",
-    "required": ["docent", "context_status", "adaptation_summary", "context_evidence"],
+    "required": ["paragraphs", "context_status", "adaptation_summary", "context_evidence"],
     "properties": {
-        "docent": {"type": "string"},
+        "paragraphs": {"type": "array", "items": {"type": "string"}},
         "context_status": {"type": "string", "enum": ["adapted", "profile_only"]},
         "adaptation_summary": {"type": "string"},
     },
@@ -34,10 +34,17 @@ FOCUS_UNITS = {
     "energy": ((19, 22, 27, 29), (9, 10, 11, 17)),
 }
 THEME_BY_CONTEXT = {phrase: theme for theme, phrase in CONTEXT_THEMES.items()}
+ARTWORK_NOTES = {
+    "The Bedroom": "침대는 화면 오른쪽에 있습니다. 소장처는 암스테르담의 반 고흐 미술관입니다. "
+                   "붉은 이불·침대 판자의 붉은 윤곽과 노란 침대 틀을 구분하세요.",
+    "The Starry Night": "밝은 천체를 금성으로 부를 때는 금성으로 해석된다고 표현하세요. "
+                        "편지의 샛별 관찰은 별개의 기록이므로 화면과 관찰이 일치한다고 단정하지 마세요.",
+}
 VIEWING_ANGLES = {
     "relationship_change": (
-        "사람이 없는 방에서 벽의 초상화가 타인의 존재를 어떻게 드러내는지, 홀로 쓰는 가구와 비교하세요.",
-        "제자리를 지키는 마을의 수직선과 하늘까지 이어지는 사이프러스를 비교해, 같은 풍경을 잇는 방식이 달라지는 감각을 살피세요.",
+        "사람이 없는 방에서 벽의 초상화가 타인의 존재를 어떻게 드러내는지, 홀로 쓰는 가구와 비교하세요. "
+        "두 초상화는 침대 위쪽 벽에 보입니다. 왼쪽 벽의 거울과 혼동하지 마세요.",
+        "마을의 익숙한 직선과 땅에서 하늘로 솟는 어두운 사이프러스를 비교하세요. 나무 때문에 익숙한 마을과 하늘의 관계가 처음과 어떻게 다르게 읽히는지 살피세요.",
     ),
     "new_start": (
         "자신이 꾸민 새 거처에서 단단한 가구와 비스듬한 벽이 주는 서로 다른 감각을 살피세요.",
@@ -48,7 +55,7 @@ VIEWING_ANGLES = {
         "하늘의 촘촘한 짧은 붓질에서 언덕의 사선 붓질과 집들의 차분한 직선으로 이동하며 리듬이 풀리는 전환을 살피세요.",
     ),
     "rest": (
-        "거의 닫힌 듯한 창틀에서 견고한 가구와 평평한 색면으로 시선을 천천히 좁혀 오래 머물 수 있는 지점을 찾아보세요.",
+        "거의 닫힌 듯 보이는 창틀에서 견고한 가구와 평평한 색면으로 시선을 좁혀 보세요. 창틀 모양만으로 실제 빛의 양, 바람, 실내 온도를 추정하지 마세요.",
         "소용돌이와 마을 불빛의 비교 대신, 지평선의 밝은 띠나 달 주변의 원형 붓질 중 한 곳에 시선을 오래 머물게 해 보세요.",
     ),
     "direction": (
@@ -91,9 +98,12 @@ def artwork_evidence(artwork, what, focus):
     for edge in load_relations(artwork)["relations"]:
         endpoints = {edge["source_unit_id"], edge["target_unit_id"]}
         if edge["grounding_type"] == "EXPLICIT" and edge["evidence"] and endpoints <= selected:
-            relations.append(f"{edge['source_unit_id']} → {edge['target_unit_id']}: {edge['description']}")
+            relations.append((len(endpoints & set(focus)),
+                              f"{edge['source_unit_id']} → {edge['target_unit_id']}: {edge['description']}"))
+    relations.sort(key=lambda relation: -relation[0])
     return {"artwork": {key: metadata[key] for key in ("title", "artist", "year", "museum")},
-            "facts": facts, "sources": knowledge["sources"], "short_quotes": quotes, "connections": relations[:6]}
+            "facts": facts, "sources": knowledge["sources"], "short_quotes": quotes,
+            "connections": [description for _, description in relations[:6]]}
 
 
 def normalized(text):
@@ -109,6 +119,11 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False):
     if not isinstance(output, dict):
         return {"failure": "invalid_structure"}
     body, status, summary = (output.get(key) for key in ("docent", "context_status", "adaptation_summary"))
+    if "paragraphs" in output:
+        paragraphs = output["paragraphs"]
+        if not isinstance(paragraphs, list) or not all(isinstance(p, str) and p.strip() for p in paragraphs):
+            return {"failure": "invalid_structure"}
+        body = "\n\n".join(" ".join(p.split()) for p in paragraphs)
     if not isinstance(body, str) or not isinstance(summary, str) or status not in ("adapted", "profile_only"):
         return {"failure": "invalid_structure"}
     body = body.strip().replace("\r\n", "\n")
@@ -118,16 +133,25 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False):
     diagnostic = {"candidate": body, "candidate_length": len(body)} if capture else {}
     if status == "profile_only":
         return {**diagnostic, "reported_context_status": status, "text": reference, "context_status": "profile_only"}
+    if artwork == "The Bedroom" and re.search(
+        r"(?:왼쪽(?:에\s*(?:있는|놓인)|의)\s*(?:나무\s*)?침대|"
+        r"왼쪽\s*벽(?:(?!오른쪽|침대 위)[^.!?\n]){0,65}초상화|"
+        r"암스테르담\s*미술관|붉은색\s*침대(?:와|가|는|를))", body
+    ):
+        return {**diagnostic, "failure": "artwork_detail"}
     paragraphs = re.split(r"\n(?:[ \t]*\n)+", body)
     sentences = re.split(r"(?<=[.!?…])\s+", body)
     other_titles = {"The Bedroom": ("별이 빛나는 밤", "The Starry Night"),
                     "The Starry Night": ("아를의 침실", "The Bedroom")}
     if any(title.casefold() in body.casefold() for title in other_titles[artwork]):
         return {**diagnostic, "failure": "wrong_artwork"}
-    if (not 2 <= len(paragraphs) <= 3 or not re.search("[가-힣]", body)
-            or INTERNAL_MARKUP.search(body) or any(PLAIN_ENDING.search(sentence) for sentence in sentences)
-            or not all(re.search(r"(?:니다|세요|지요|어요|해요|까요|예요)[.!?…]?$", p) for p in paragraphs)):
+    if ((len(paragraphs) != 3 if "paragraphs" in output else not 2 <= len(paragraphs) <= 3)
+            or not re.search("[가-힣]", body)
+            or INTERNAL_MARKUP.search(body)):
         return {**diagnostic, "failure": "invalid_style"}
+    if (any(PLAIN_ENDING.search(sentence) for sentence in sentences)
+            or not all(re.search(r"(?:니다|세요|지요|어요|해요|까요|예요)[.!?…]?$", p) for p in paragraphs)):
+        return {**diagnostic, "failure": "invalid_register"}
     candidate = normalized(body)
     baseline = normalized(reference)
     similarity = SequenceMatcher(None, baseline, candidate, autojunk=False).ratio()
@@ -163,12 +187,13 @@ def generate(artwork, profile, context, reference, *, capture=False):
     angles = VIEWING_ANGLES.get(THEME_BY_CONTEXT[context], (None, None))
     prompt = render_template(template, {"input": {**artwork_evidence(artwork, profile["what"], focus),
                              "profile": profile, "visitor_context": context,
-                             "viewing_angle": angles[0 if artwork == "The Bedroom" else 1],
-                             "v2_reference": reference}})
+                             "artwork_notes": ARTWORK_NOTES[artwork],
+                             "viewing_angle": angles[0 if artwork == "The Bedroom" else 1]}})
     calls = 0
     started = time.monotonic()
     input_tokens = output_tokens = 0
     initial_length = None
+    trace = [] if capture else None
 
     def count_call(_):
         nonlocal calls
@@ -177,6 +202,8 @@ def generate(artwork, profile, context, reference, *, capture=False):
     token = CALL_OBSERVER.set(count_call)
     try:
         for attempt in range(2):
+            if trace is not None:
+                trace.append({"prompt": prompt})
             usage = call_model(model, prompt, temperature=.55 if attempt == 0 else .3,
                                response_schema=schema, max_attempts=1)
             input_tokens += usage.get("input_tokens") or 0
@@ -186,27 +213,33 @@ def generate(artwork, profile, context, reference, *, capture=False):
                 result = validate(output, reference, context, artwork, focus=focus, capture=capture)
             except (ValueError, TypeError):
                 result = {"failure": "invalid_structure"}
-            if result.get("failure") != "length" or attempt or time.monotonic() - started >= 15:
+            if trace is not None:
+                trace[-1].update(response=usage["text"], validation=result.copy())
+            failure = result.get("failure")
+            if failure not in ("length", "invalid_register") or attempt or time.monotonic() - started >= 15:
                 break
-            initial_length = len(output["docent"].strip().replace("\r\n", "\n"))
+            previous = [" ".join(p.split()) for p in output["paragraphs"]]
+            initial_length = sum(map(len, previous)) + 2 * (len(previous) - 1)
             instruction = (f"짧습니다. {480 - initial_length}자 정도를 추가하세요. 기존 관찰과 연결을 유지하고, "
                            "근거에서 눈에 보이는 구체적 세부와 두 요소를 직접 비교하는 문장을 둘째 문단에 더하세요."
                            if initial_length < 400 else
-                           "깁니다. 같은 관찰과 연결을 유지하며 반복되는 표현을 덜어 내세요.")
-            prompt += (f"\n\n이전 초안은 공백과 문장부호를 포함해 {initial_length}자로 {instruction} "
-                       "세 문단을 합쳐 460~530자가 되도록 고친 뒤 같은 JSON 형식으로 반환하세요.\n"
-                       + json.dumps(output["docent"], ensure_ascii=False))
+                           "같은 관찰과 연결을 유지하며 반복되는 표현을 덜어 내세요." if initial_length > 600 else
+                           "분량과 작품 관찰의 내용은 유지하세요.")
+            prompt += (f"\n\n이전 초안의 실제 길이는 {initial_length}자입니다. {instruction} "
+                       "모든 문장을 존댓말로 마무리하세요. 세 문단을 합쳐 460~530자로 맞추고 같은 JSON 형식으로 반환하세요.\n"
+                       + json.dumps(previous, ensure_ascii=False))
     except Exception as error:
         status = getattr(error, "code", None)
         status = status if isinstance(status, int) and 400 <= status <= 599 else None
         kind = type(error).__name__
         reason = ("quota" if status == 429 else "timeout" if status in (408, 504) or "timeout" in kind.lower()
                   else "missing_key" if not os.getenv("GEMINI_API_KEY") else "api_error")
-        return {"model": model, "calls": calls, "failure": reason,
-                "api_http_status": status, "api_error_type": kind}
+        result = {"failure": reason, "api_http_status": status, "api_error_type": kind}
     finally:
         CALL_OBSERVER.reset(token)
     if capture and initial_length is not None:
         result["initial_length"] = initial_length
+    if trace is not None:
+        result.update(trace=trace, focus_units=focus, response_schema=schema)
     return {"model": model, "calls": calls, "input_tokens": input_tokens,
             "output_tokens": output_tokens, **result}

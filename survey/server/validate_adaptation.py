@@ -6,14 +6,14 @@ import time
 from pathlib import Path
 
 from .context_policy import generalize_context
-from .study import PERSONALIZED, generate_adaptation
+from .study import GROUPS, PERSONALIZED, generate_adaptation, presentations_for
 
 CONTEXTS = (
-    "최근 남자친구와 헤어졌어요. 아직 마음이 복잡하고 혼자 있는 시간이 낯설어요.",
+    "최근 연인과 헤어져 혼자 있는 시간이 낯설어요.",
     "시험이 끝나서 홀가분해요.",
-    "새로운 시작을 앞두고 있어서 기대되면서도 걱정돼요.",
-    "요즘 일상에 지쳐서 잠시 쉬고 싶어요.",
-    "앞으로 어떤 진로를 선택해야 할지 고민하고 있어요.",
+    "새로운 시작을 앞두고 있어요.",
+    "요즘 일상에 지쳐 있어요.",
+    "진로에 대한 고민이 많아요.",
     "",
 )
 PROFILE = {"why": "RELAXATION", "what": "MEANING", "how": "BASIC"}
@@ -32,17 +32,21 @@ def main():
         generalized = generalize_context(context)
         reference = PERSONALIZED[artwork, *PROFILE.values()]["docent"]
         started = time.perf_counter()
-        if generalized:
-            result = generate_adaptation(artwork, PROFILE, generalized, reference, capture=True)
-        else:
-            result = {"calls": 0, "model": None,
-                      "context_status": "context_not_generalized" if context else "not_requested"}
+        result = {}
+
+        def capture(*values):
+            result.update(generate_adaptation(*values, capture=True))
+            return result
+
+        group = next(group for group, entries in GROUPS.items() if (artwork, "personalized") in entries)
+        personal = next(item for item in presentations_for(group, PROFILE, generalized, generate=capture)
+                        if item["condition"] == "personalized")
         records.append({"case": i, "artwork": artwork, **PROFILE, "context": context,
                         "generalized": generalized, "reference": reference, **result,
-                        "served_text": result.get("text", reference),
+                        "presentation": personal, "served_text": personal["docent_text"],
                         "elapsed_ms": round((time.perf_counter() - started) * 1000)})
         args.output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(i, result.get("failure") or result["context_status"], flush=True)
+        print(i, personal["fallback_reason"] or personal["context_status"], flush=True)
 
 
 if __name__ == "__main__":

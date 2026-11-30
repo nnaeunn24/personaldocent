@@ -252,7 +252,10 @@ try {
   await heading(/어느 정도 깊이/).waitFor();
   assert.equal(await page.locator('.choice.chosen').count(), 1);
   await page.locator('.choice').nth(1).click();
-  const declined = page.waitForEvent('dialog').then(dialog => dialog.dismiss());
+  const declined = page.waitForEvent('dialog').then(async dialog => {
+    assert.match(dialog.message(), /평가와 최종 비교 응답이 초기화/);
+    await dialog.dismiss();
+  });
   await Promise.all([declined, forward()]);
   await button('다음').waitFor();
   const accepted = page.waitForEvent('dialog').then(dialog => dialog.accept());

@@ -127,6 +127,19 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(generate("The Bedroom", self.profile, CONTEXTS[0], ""),
                          {"calls": 0, "model": None, "failure": "context_not_generalized"})
 
+    def test_structured_adaptation_rejects_wrong_details_and_mixed_register(self):
+        from .context_adaptation import validate
+        from .context_policy import CONTEXT_THEMES
+
+        output = {"paragraphs": ["가구를 함께 살펴보세요.", "벽선을 따라가 보세요.", "천천히 다시 보세요."],
+                  "context_status": "adapted", "adaptation_summary": "가구와 벽의 대비를 살펴봅니다."}
+        args = ("", CONTEXT_THEMES["direction"], "The Bedroom")
+        self.assertEqual(validate({**output, "paragraphs": ["왼쪽의 나무 침대를 봅니다.", *output["paragraphs"][1:]]},
+                                  *args)["failure"], "artwork_detail")
+        mixed = [output["paragraphs"][0], "시선이 이어진다. 벽선을 확인해 보세요.", output["paragraphs"][2]]
+        self.assertEqual(validate({**output, "paragraphs": mixed}, *args)["failure"], "invalid_register")
+        self.assertEqual(validate({**output, "paragraphs": output["paragraphs"][:2]}, *args)["failure"], "invalid_style")
+
     def test_hosted_modes_skip_context_even_with_both_generators_enabled(self):
         for index, study_mode in enumerate(("pilot", "research"), 1):
             owner = str(index) * 32
