@@ -4,6 +4,15 @@ import { parseEnv } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const mode = process.env.SURVEY_TEST_MODE || 'development';
+const version = process.env.SURVEY_TEST_VERSION || '5';
+const variant = process.env.SURVEY_TEST_CONTEXT || 'skip';
+const contexts = {
+  skip: null,
+  generated: '색의 대비를 보고 싶어요.',
+  blocked: '가상의 테스트 이메일 nobody@example.invalid. 색의 대비를 보고 싶어요.',
+};
+assert.ok(Object.hasOwn(contexts, variant));
+const syntheticContext = contexts[variant];
 assert.ok(['development', 'pilot'].includes(mode));
 const url = process.env.SURVEY_TEST_URL || 'http://127.0.0.1:5173';
 const browser = await chromium.launch({
@@ -69,6 +78,15 @@ try {
     await page.locator('.choice').first().click();
     await next();
   }
+  if (version === '6') {
+    await heading(/기분이나 이야기가 있나요/).waitFor();
+    if (syntheticContext === null) {
+      await button('건너뛰기').click();
+    } else {
+      await page.locator('textarea').fill(syntheticContext);
+      await next();
+    }
+  }
   await heading('작품 감상을 준비하고 있어요.').waitFor();
   for (const label of ['A', 'B']) {
     await page.locator('.viewing .artwork').waitFor();
@@ -103,13 +121,35 @@ try {
       assert.equal(response.status, 200);
       return response.json();
     };
-    const participants = await read('participants', 'select=participant_id,status,consent_given,service_intent,group_id&study_mode=eq.pilot&survey_version=eq.5&anonymous_auth_id=eq.' + owner);
+    const participants = await read('participants',
+      'select=participant_id,status,consent_given,consent_version,service_intent,group_id,context_text,presentations'
+        + '&study_mode=eq.pilot&survey_version=eq.' + version + '&anonymous_auth_id=eq.' + owner);
     assert.equal(participants.length, 1);
     const participant = participants[0];
     assert.equal(participant.status, 'completed');
     assert.equal(participant.consent_given, true);
+    assert.equal(participant.consent_version, version === '6' ? 'dev-3' : 'dev-2');
     assert.equal(participant.service_intent, 5);
     assert.ok([1, 2, 3, 4].includes(participant.group_id));
+    assert.equal(participant.context_text, syntheticContext);
+    if (version === '6') {
+      const personal = participant.presentations.find(item => item.condition === 'personalized');
+      if (variant === 'generated') {
+        assert.equal(personal.generation_api_calls, 1);
+        assert.equal(personal.generation_status, 'generated');
+        assert.equal(personal.fallback_used, false);
+        assert.ok(personal.context_generalized && personal.context_generalized !== syntheticContext);
+        console.log('Gemini success:', personal.context_status);
+      } else {
+        assert.equal(personal.generation_api_calls, 0);
+        assert.equal(personal.docent_version, '2.0.0');
+        assert.equal(personal.fallback_reason, variant === 'blocked' ? 'context_not_generalized' : null);
+      }
+      const exported = await read('survey_export_long', 'select=context_text,generation_api_calls,fallback_reason&condition=eq.personalized&participant_id=eq.' + participant.participant_id);
+      assert.equal(exported.length, 1);
+      assert.equal(exported[0].context_text, syntheticContext);
+      assert.equal(exported[0].generation_api_calls, variant === 'generated' ? 1 : 0);
+    }
     const filter = '&participant_id=eq.' + participant.participant_id;
     assert.equal((await read('evaluations', 'select=participant_id' + filter)).length, 2);
     assert.deepEqual(await read('final_comparisons', 'select=preference_reason' + filter),

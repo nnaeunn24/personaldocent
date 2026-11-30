@@ -176,6 +176,7 @@ class SurveyTests(unittest.TestCase):
             "SURVEY_CONTEXT_APPROVED_CONSENT_VERSION": "dev-3",
             "SURVEY_CONTEXT_RETENTION": "test", "SURVEY_CONTEXT_ACCESS": "test",
             "SURVEY_CONTEXT_PROVIDER_TERMS": "test",
+            "SURVEY_CONTEXT_CONTACT": "test",
         }
         with (
             patch.dict(os.environ, env),
@@ -200,13 +201,26 @@ class SurveyTests(unittest.TestCase):
 
             store.operation.side_effect = operation
             requested = {"action": "prepare_attempt", "attemptId": attempt_id,
-                         "revision": 2, "context": context, "consent": True, "consentVersion": "dev-3",
+                         "revision": 2, "context": context, "consent": True, "eligible": True, "consentVersion": "dev-3",
                          "draft": {**row["draft"], "profile": self.profile}}
+            with patch.dict(os.environ, {"VERCEL": "1"}):
+                with self.assertRaises(StudyError) as outside:
+                    handle(requested, "Bearer test", "US")
+                self.assertEqual(outside.exception.status, 403)
+                hosted.assert_not_called()
             with patch.dict(os.environ, {"SURVEY_CONTEXT_PROVIDER_TERMS": ""}):
                 with self.assertRaises(StudyError) as disabled:
                     handle(requested, "Bearer test")
                 self.assertEqual(disabled.exception.status, 503)
                 hosted.assert_not_called()
+            with patch.dict(os.environ, {"SURVEY_CONTEXT_CONTACT": ""}):
+                with self.assertRaises(StudyError) as no_contact:
+                    handle(requested, "Bearer test")
+                self.assertEqual(no_contact.exception.status, 503)
+                hosted.assert_not_called()
+            with self.assertRaises(StudyError):
+                handle({**requested, "eligible": False}, "Bearer test")
+            generate.assert_not_called()
             result = handle(requested, "Bearer test")
             self.assertTrue(result["contextUsed"])
             self.assertNotIn(context, str(result))

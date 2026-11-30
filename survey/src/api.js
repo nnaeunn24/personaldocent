@@ -93,6 +93,9 @@ export async function request(action, values = {}) {
 export function surveyErrorMessage(error, action) {
   if (import.meta.env.DEV && mode === 'development') return error.message || clientErrors.connection;
   if (error.status === 409) return clientErrors.responseChanged;
+  if (__SURVEY_VERSION__ === '6' && error.status === 403 && action === 'start') {
+    return '한국 내 만 18세 이상 참가자만 이 설문에 참여할 수 있습니다.';
+  }
   return clientErrors.actionFailed[action] ?? clientErrors.connection;
 }
 

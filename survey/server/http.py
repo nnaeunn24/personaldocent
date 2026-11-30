@@ -5,7 +5,6 @@ import os
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-from uuid import uuid4
 
 from .attempts import attempt_request
 from .storage import HostedStore, LocalStore
@@ -16,7 +15,7 @@ from .study import (
 )
 
 
-def handle(body, authorization):
+def handle(body, authorization, country=""):
     action = body.get("action")
     attempt = action in ("open_attempt", "prepare_attempt", "preview_attempt", "submit_attempt")
     if not attempt and action not in ("start", "consent", "save", "prepare", "reveal", "finish"):
@@ -34,6 +33,8 @@ def handle(body, authorization):
     hosted_context = bool(hosted_context_disclosure())
     if not development and survey_version() == CONTEXT_SURVEY_VERSION and not hosted_context:
         raise StudyError("감상 맥락 참여 안내와 처리 조건을 확인해 주세요.", 503)
+    if hosted_context and os.getenv("VERCEL") and country != "KR":
+        raise StudyError("한국 내 만 18세 이상 참가자만 참여할 수 있습니다.", 403)
     allow_context = development or hosted_context
     if development:
         owner = body.get("session", "")
@@ -106,9 +107,7 @@ def handle(body, authorization):
             context = context.strip()
             signature = hmac.digest(store.owner.encode(), f"{store.owner}\0{context}".encode(), "sha256").hex()
         same_context = keep_context or not allow_context
-        if hosted_context:
-            same_context = same_context or (context or None) == row.get("context_text")
-        elif development and personal:
+        if development and personal:
             same_context = same_context or hmac.compare_digest(personal.get("context_signature", ""), signature)
         if prepared and same_profile and same_context:
             action = "save"
@@ -117,16 +116,6 @@ def handle(body, authorization):
                 raise StudyError("변경된 감상 방식과 함께 사용할 이야기를 다시 입력하거나 건너뛰어 주세요.")
             if prepared and body.get("confirmChange") is not True:
                 return {"confirmationRequired": True}
-            if hosted_context:
-                if row["draft"].get("consent_version") != version:
-                    raise StudyError("현재 연구 참여 안내의 동의를 확인해 주세요.", 409)
-                payload["context_text"] = context or None
-                if context:
-                    token = str(uuid4())
-                    claim = store.operation("claim_prepare", revision=row["revision"], token=token)
-                    if not claim or not claim.get("claimed"):
-                        raise StudyError("작품 감상을 준비 중입니다. 잠시 후 다시 시도해 주세요.", 409)
-                    payload["prepare_token"] = token
             presentations = presentations_for(row["group_id"], draft["profile"], context)
             for index, item in enumerate(presentations):
                 if item["condition"] == "personalized":
@@ -167,7 +156,8 @@ class SurveyHandler(BaseHTTPRequestHandler):
             if not 0 < length <= 32_768:
                 raise StudyError("요청 크기를 확인해 주세요.")
             body = json.loads(self.rfile.read(length))
-            response, status = handle(body, self.headers.get("Authorization", "")), 200
+            response, status = handle(body, self.headers.get("Authorization", ""),
+                                      self.headers.get("X-Vercel-IP-Country", "")), 200
         except StudyError as error:
             response, status = {"error": str(error)}, error.status
         except (KeyError, ValueError, TypeError, AttributeError):

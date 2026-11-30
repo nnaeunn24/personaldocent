@@ -58,11 +58,11 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 
 실제 입력을 활성화하기 전에 아래 내용을 연구자가 확인한다.
 
-- 운영 Gemini API 키의 Google Cloud 프로젝트와 유료 처리 조건, 제공 지역 및 참가자 연령 범위
-- Supabase와 CSV의 보관 기간·파기 방법, 열람 권한이 있는 사람의 범위
-- Gemini 전송 목적, 외부 처리 조건 및 로그 보관에 대한 동의문 반영
+- 운영 Gemini API는 무료 티어를 사용한다. Vercel의 접속 국가 판정과 참여 동의 확인을 적용해 한국 내 만 18세 이상에게 파일럿을 제공한다.
+- 캡스톤 프로젝트 종료 후 3개월 동안 Supabase의 연구 데이터와 내려받은 Long·Wide CSV를 보관한 뒤 연구팀이 삭제한다. 원문 열람은 팀 Untitled 연구팀 구성원 3명으로 제한한다.
+- 정해진 일반 감상 문장으로 매핑된 경우에만 Gemini를 호출한다. 무료 티어에서 전송한 문장과 결과가 품질 개선 또는 검토에 활용될 수 있음을 동의문에 표시한다.
 
-승인 후 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=6`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 승인된 동의문 버전을 넣고, `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`에는 참가자에게 보여줄 확정 문구를 각각 넣는다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 6 시작 요청은 차단된다.
+승인 후 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=6`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 승인된 동의문 버전을 넣고, `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`, `SURVEY_CONTEXT_CONTACT`에는 참가자에게 보여줄 확정 문구와 공개 연구 문의처를 각각 넣는다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 6 시작 요청은 차단된다.
 
 같은 주소에서 버전을 전환할 경우 새 빌드를 배포한다. 공개 전 가상 CONTEXT로 미입력 시 호출 0회, 정상 생성, 제한 또는 실패 시 동일 프로필 V2.0 대체, 원문과 메타데이터 저장을 확인한다. 본조사 분석 시 버전 6만 선택하고 파일럿은 계속 `study_mode`로 제외한다.
 

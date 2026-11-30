@@ -4,16 +4,8 @@ import hmac
 import json
 from uuid import UUID, uuid4
 
+from .context_policy import generalize_context
 from .study import StudyError, clean_draft, initial_state, now, presentations_for, public_state, validate_complete, validate_ready
-
-
-# Only these fixed, non-personal phrases can reach the hosted generator.
-SAFE_CONTEXTS = {
-    "편안하게 쉬고 싶어요": "색과 구도에서 고요하고 편안한 느낌을 살펴보고 싶어요.",
-    "색의 대비를 보고 싶어요": "작품에 나타난 색의 대비를 살펴보고 싶어요.",
-    "붓터치를 보고 싶어요": "작품의 붓터치와 질감을 살펴보고 싶어요.",
-    "밝고 활기찬 분위기를 느끼고 싶어요": "밝은 색과 움직임이 주는 활기를 살펴보고 싶어요.",
-}
 
 
 def attempt_request(store, action, body, version, *, development, hosted_context):
@@ -50,7 +42,8 @@ def attempt_request(store, action, body, version, *, development, hosted_context
     if not isinstance(raw, dict):
         raise StudyError("설문 응답을 확인해 주세요.")
     if action == "prepare_attempt":
-        if body.get("consent") is not True or body.get("consentVersion") != version:
+        if (body.get("consent") is not True or body.get("consentVersion") != version
+                or (hosted_context and body.get("eligible") is not True)):
             raise StudyError("연구 참여 동의를 확인해 주세요.")
         previous = {**initial_state(), "consent": True, "consent_version": version,
                     "consent_at": snapshot.get("consent_at") or now()}
@@ -85,6 +78,8 @@ def attempt_request(store, action, body, version, *, development, hosted_context
         score = body.get("serviceIntent")
         if type(score) is not int or not 1 <= score <= 7:
             raise StudyError("서비스 이용의도 응답을 선택해 주세요.")
+        if hosted_context:
+            draft["eligibility_confirmed"] = True
         return state(operation("submit", revision=row["revision"], fingerprint=input_fingerprint,
                                draft=draft, service_intent=score, context_text=context if hosted_context else None))
 
@@ -96,7 +91,7 @@ def attempt_request(store, action, body, version, *, development, hosted_context
         raise StudyError("설문 상태가 변경되었습니다. 다시 시도해 주세요.", 409)
     token = str(uuid4())
     operation("claim", revision=row["revision"], token=token)
-    generalized = SAFE_CONTEXTS.get(context.strip().rstrip(".")) if hosted_context and context else None
+    generalized = generalize_context(context) if hosted_context else None
     presentations = presentations_for(row["group_id"], draft["profile"], context if development else generalized)
     if snapshot:
         general = next(item for item in snapshot["presentations"] if item["condition"] == "general")

@@ -270,6 +270,7 @@ function App() {
   }
   function prepare(value) {
     perform('prepare_attempt', { consent: local.current.consent,
+      eligible: current.contextDisclosure ? local.current.consent : undefined,
       draft: { ...local.current, profile: pendingProfile ?? local.current.profile }, context: value },
     !current.presentations.length && !preparationShown.current);
   }
@@ -344,15 +345,17 @@ function App() {
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
       <section className="consent-details">
         <h2>{consent.detailsTitle}</h2>
-        <ul>{consent.details.map(text => <li key={text}>{text}</li>)}
-          {disclosure && <li>{consent.contextCollection}</li>}
-        </ul>
+        <ul>{(disclosure ? consent.contextDetails : consent.details).map(text => <li key={text}>{text}</li>)}</ul>
       </section>
       {disclosure && <>
+        <p>{consent.contextParticipation}</p>
         <p>{consent.contextUse}</p>
+        <p>{consent.contextPrivacy}</p>
         <p>{consent.contextRetention} · {disclosure.retention}</p>
         <p>{consent.contextAccess} · {disclosure.access}</p>
         <p>{consent.contextProvider} · {disclosure.provider_terms}</p>
+        <p>{consent.contact} · {disclosure.contact}</p>
+        <p>{consent.eligibility}</p>
       </>}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
       {canResetDevelopmentSession(current.mode) &&
@@ -380,6 +383,7 @@ function App() {
       {context === null && current.contextUsed && <p className="hint">{profileChanged ? contextCopy.reenter : contextCopy.kept}</p>}
       <textarea aria-label={contextCopy.inputLabel} maxLength="500" value={context ?? ''} onChange={event => setContext(event.target.value)}
         placeholder={contextCopy.placeholder} />
+      <p className="hint">{contextCopy.footnote}</p>
       <Button outline disabled={busy} onClick={() => prepare('')}>{buttons.skip}</Button></>;
     footer = next(() => prepare(context), prepared
       ? profileChanged && current.contextUsed && context === null
