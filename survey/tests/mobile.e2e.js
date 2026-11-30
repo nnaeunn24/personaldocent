@@ -48,6 +48,21 @@ async function checkScaleWidths() {
   }
   await page.setViewportSize({ width: 390, height: 844 });
 }
+async function checkChoiceWidths() {
+  for (const width of [360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await fit();
+    assert.ok(await page.locator('.choice').evaluateAll(choices => choices.every(choice => {
+      const bounds = choice.getBoundingClientRect();
+      const label = choice.querySelector('span');
+      const icon = choice.querySelector('img');
+      return bounds.left >= 0 && bounds.right <= innerWidth
+        && label.scrollWidth <= label.clientWidth + 1
+        && icon.getBoundingClientRect().left >= label.getBoundingClientRect().right;
+    })));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 async function checkHeader() {
   await button('이전 화면').waitFor();
   assert.equal(await text('müze. 사용자 평가 설문').count(), 0);
@@ -61,8 +76,8 @@ const fit = async () => {
 const rate = async (letter) => {
   await heading('설명 ' + letter + ' 평가').waitFor();
   assert.equal(await page.evaluate(() => scrollY), 0);
-  assert.equal(await page.locator('.question').count(), 7);
-  await heading('이 도슨트 설명은 작품을 감상하는 데 유용한 정보를 제공했다.').waitFor();
+  assert.equal(await page.locator('.question').count(), 6);
+  await heading('이 도슨트 설명은 작품을 이해하고 감상하는 데 도움이 되었다.').waitFor();
   assert.equal(await button('다음').isDisabled(), true);
   await checkHeader();
   await checkScaleWidths();
@@ -73,12 +88,47 @@ const rate = async (letter) => {
     await question.locator('.scale label').nth(5).click();
   }
   assert.ok(await page.evaluate(() => scrollY > 0));
-  assert.equal(await page.locator('.scale .marked').count(), 7);
+  assert.equal(await page.locator('.scale .marked').count(), 6);
   await forward();
 };
 try {
   await page.goto(url, { waitUntil: 'networkidle' });
   await fit();
+  const timingPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+  let openCompleted = false;
+  await timingPage.route('**/api/survey', async route => {
+    await new Promise(resolve => setTimeout(resolve, 900));
+    openCompleted = true;
+    await route.fulfill({ json: {
+      draft: { step: 'consent', consent: false, profile: {}, ratings: { A: {}, B: {} },
+        timings: { A: {}, B: {} }, preferred: '', reason: '' },
+      presentations: [], revision: 0, completed: false, mode: 'development',
+      surveyVersion: '7', consentVersion: 'dev-3', contextEnabled: true,
+      contextDisclosure: {
+        retention: '테스트 보관 안내', access: '테스트 열람 안내', provider_terms: '테스트 Google Gemini 처리 안내',
+      },
+    } });
+  });
+  await timingPage.goto(url, { waitUntil: 'domcontentloaded' });
+  const startTime = performance.now();
+  await timingPage.locator('.home-copy button').click();
+  await timingPage.locator('.consent-screen h1').waitFor({ timeout: 500 });
+  const consentVisibleMs = performance.now() - startTime;
+  assert.ok(consentVisibleMs < 500, `Consent screen took ${consentVisibleMs}ms to appear.`);
+  assert.equal(openCompleted, false);
+  await timingPage.locator('.content[aria-busy="false"]').waitFor();
+  await timingPage.locator('.agreement').click();
+  await timingPage.getByRole('button', { name: '동의하고 계속하기' }).click();
+  for (let index = 0; index < 3; index++) {
+    await timingPage.locator('.choice').first().click();
+    await timingPage.getByRole('button', { name: '다음', exact: true }).click();
+  }
+  await timingPage.locator('textarea').waitFor();
+  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 1);
+  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 1);
+  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 1);
+  await timingPage.close();
+  console.log(`Consent screen displayed in ${Math.round(consentVisibleMs)}ms while initialization was pending.`);
   await text('müze.').waitFor();
   await page.screenshot({ path: `${directory}/home-390.png` });
   const track = page.locator('.poster-track');
@@ -106,8 +156,9 @@ try {
   await button('설문 시작하기').click();
   await checkHeader();
   await heading('연구 참여 안내').waitFor();
-  await heading('설문 안내').waitFor();
-  assert.equal(await page.locator('.consent-details li').count(), 3);
+  await page.locator('.content[aria-busy="false"]').waitFor();
+  assert.equal(await page.locator('.consent-details li').count(), 0);
+  await page.getByText('본 설문은 도슨트 설명과 작품 감상 경험에 관한 조사이며, 소요 시간은 약 5~7분입니다.', { exact: false }).waitFor();
   assert.equal(await page.getByRole('checkbox').isChecked(), false);
   assert.equal(await button('동의하고 계속하기').isDisabled(), true);
   for (const width of [360, 375, 390, 430]) {
@@ -117,9 +168,9 @@ try {
       const agreement = content.querySelector('.agreement');
       const box = getComputedStyle(agreement);
       const title = content.querySelector('h1');
-      const details = content.querySelector('.consent-details');
       const gapBefore = element => element.getBoundingClientRect().top -
         element.previousElementSibling.getBoundingClientRect().bottom;
+      const paragraphs = [...content.querySelectorAll(':scope > p:not(.notice)')];
       const center = element => {
         const bounds = element.getBoundingClientRect();
         return bounds.top + bounds.height / 2;
@@ -129,14 +180,14 @@ try {
         top: getComputedStyle(content).paddingTop,
         title: getComputedStyle(title).fontSize,
         titleGap: gapBefore(title.nextElementSibling),
-        detailsGap: gapBefore(details),
+        copyGap: gapBefore(paragraphs[1]),
         agreementGap: gapBefore(agreement),
         padding: [box.paddingTop, box.paddingRight, box.paddingBottom, box.paddingLeft],
         centered: Math.abs(center(agreement.querySelector('span')) - center(agreement.querySelector('img'))) < 1,
       };
     });
     assert.deepEqual(consentLayout, {
-      gap: '13px', top: '28px', title: '23px', titleGap: 10, detailsGap: 9, agreementGap: 20,
+      gap: '13px', top: '28px', title: '23px', titleGap: 10, copyGap: 13, agreementGap: 20,
       padding: ['20px', '19px', '20px', '19px'], centered: true,
     });
   }
@@ -146,16 +197,21 @@ try {
   await heading(/어떤 경험을 하고 싶나요/).waitFor();
   await checkHeader();
   await fit();
+  await checkChoiceWidths();
   await page.screenshot({ path: `${directory}/why-390.png` });
   await choose();
   await forward();
   await heading(/어떤 이야기가/).waitFor();
+  await checkChoiceWidths();
   await choose();
   await forward();
   await heading(/어느 정도 깊이/).waitFor();
+  await checkChoiceWidths();
   await choose();
+  const preparationStartedAt = performance.now();
   await forward();
   await page.locator('.artwork').waitFor();
+  console.log(`CONTEXT skipped: preparation screen to artwork in ${Math.round(performance.now() - preparationStartedAt)}ms.`);
   assert.equal(await page.locator('textarea').count(), 0);
   assert.equal(await button('건너뛰기').count(), 0);
   await page.locator('.artwork').evaluate(image => image.decode());
@@ -206,22 +262,24 @@ try {
   await page.locator('textarea').fill('뒤로가기 검증용 이유');
   await button('이전 화면').click();
   await heading('설명 B 평가').waitFor();
-  assert.equal(await page.locator('.scale .marked').count(), 7);
+  assert.equal(await page.locator('.scale .marked').count(), 6);
   await page.locator('.scale').first().locator('label').first().click();
   await forward();
   await heading('최종 비교 평가').waitFor();
   assert.equal(await page.locator('textarea').inputValue(), '뒤로가기 검증용 이유');
   await page.locator('textarea').fill('');
   const revealResponse = page.waitForResponse(response => response.request().postDataJSON()?.action === 'preview_attempt');
+  const intentStartedAt = performance.now();
   await forward();
   const preview = await revealResponse;
   const revealed = await preview.json();
-  assert.equal(revealed.surveyVersion, '5');
+  assert.equal(revealed.surveyVersion, '7');
   assert.equal(preview.request().postDataJSON().draft.ratings.B.PP1, 1);
   assert.equal(preview.request().postDataJSON().draft.reason, '');
   await heading('서비스 이용의도').waitFor();
-  await page.getByText('앞서 감상하신 설명 ' + revealed.personalizedLabel + '는 여러분의 응답을 바탕으로 제공된 개인화 AI 도슨트 설명입니다.').waitFor();
-  await heading('앞으로 다른 작품을 감상할 때도 설명 ' + revealed.personalizedLabel + '와 같은 도슨트 서비스를 이용하고 싶다.').waitFor();
+  console.log(`Service intent: final-comparison click to page in ${Math.round(performance.now() - intentStartedAt)}ms.`);
+  await page.getByText(`앞서 감상하신 설명 ${revealed.personalizedLabel}는 여러분의 감상 선호를 반영한 개인화 AI 도슨트입니다.`, { exact: false }).waitFor();
+  await heading(/앞으로 다른 작품을 감상할 때도/).waitFor();
   assert.equal(await button('이전 화면').count(), 0);
   assert.equal(await button('설문 제출').isDisabled(), true);
   await page.goBack();
@@ -267,6 +325,7 @@ try {
   const oldSession = await page.evaluate(() => localStorage.getItem('muze-survey-local-id'));
   await reloadAndStart();
   await heading('연구 참여 안내').waitFor();
+  await page.locator('.content[aria-busy="false"]').waitFor();
   assert.notEqual(await page.evaluate(() => localStorage.getItem('muze-survey-local-id')), oldSession);
   const oldResult = await page.request.post(url + '/api/survey', { data: { action: 'start', session: oldSession } });
   assert.equal((await oldResult.json()).completed, true);

@@ -208,6 +208,61 @@ test('PostgreSQL migration allocates balanced blocks and stores private, immutab
     assert.equal(committed.service_intent, 5);
     assert.deepEqual(await counts(), { evaluations: 2, comparisons: 1 });
     assert.deepEqual(await attempt('submit', { ...final, service_intent: 1 }), committed);
+    await db.exec(await readFile(new URL('../supabase/012_survey_v7.sql', import.meta.url), 'utf8'));
+
+    const newScores = { PP1: 2, PP2: 4, PP3: 6, PU1: 5, CON1: 3, SAT1: 7 };
+    const newDraft = {
+      ...v4, consent: true, consent_version: 'dev-3', step: 'intent',
+      ratings: { A: newScores, B: newScores }, preferred: 'similar', reason: '',
+    };
+    const versionedAttempt = (version, mode, owner, id) => async (action, payload = {}) => (await db.query(
+      'select public.survey_attempt($1,$2,$3,$4,$5) as response',
+      [owner, version, mode, action, { ...payload, attempt_id: id }],
+    )).rows[0].response;
+    for (const [version, mode, owner, id, contextUsed] of [
+      ['7', 'pilot', ids[0], '6f80b4b1-96f8-43df-86aa-8d5441120007', false],
+      ['8', 'research', ids[1], '6f80b4b1-96f8-43df-86aa-8d5441120008', true],
+    ]) {
+      const currentAttempt = versionedAttempt(version, mode, owner, id);
+      const opened = await currentAttempt('open', { draft: { step: 'consent', consent: false } });
+      assert.ok(opened.group_id);
+      const prepareToken = '550e8400-e29b-41d4-a716-446655440000';
+      await currentAttempt('claim', { revision: opened.revision, token: prepareToken });
+      const preparedAttempt = await currentAttempt('prepared', {
+        revision: opened.revision, token: prepareToken,
+        snapshot: { presentations: v2Presentations, fingerprint: `v${version}`, context_used: contextUsed },
+      });
+      const submitted = await currentAttempt('submit', {
+        revision: preparedAttempt.revision,
+        draft: { ...newDraft, consent_version: version === '8' ? 'dev-4' : 'dev-3' },
+        fingerprint: `v${version}`,
+        context_text: contextUsed ? text : null,
+        service_intent: 5,
+      });
+      assert.equal(submitted.status, 'completed');
+      assert.equal(submitted.context_text, contextUsed ? text : null);
+      const exported = (await db.query(
+        'select survey_version, pu1, pu3, pu_mean from survey_export_long where participant_id=$1',
+        [submitted.participant_id],
+      )).rows;
+      assert.equal(exported.length, 2);
+      assert.ok(exported.every(row => row.survey_version === version && Number(row.pu1) === 5
+        && row.pu3 === null && Number(row.pu_mean) === 5));
+      const countsForAttempt = (await db.query(
+        'select count(*)::int as evaluations from evaluations where participant_id=$1',
+        [submitted.participant_id],
+      )).rows[0];
+      assert.equal(countsForAttempt.evaluations, 2);
+      assert.deepEqual(await currentAttempt('submit', {
+        revision: preparedAttempt.revision, draft: newDraft, fingerprint: `v${version}`, service_intent: 5,
+      }), submitted);
+    }
+    const historical = (await db.query(
+      "select pu1, pu3, pu_mean from survey_export_long where survey_version='6' and participant_id=$1",
+      [v6Started.participant_id],
+    )).rows;
+    assert.ok(historical.length && historical.every(row =>
+      Number(row.pu1) === 2 && Number(row.pu3) === 4 && Number(row.pu_mean) === 3));
     await db.exec('set role authenticated');
     for (const table of ['participants', 'evaluations', 'final_comparisons', 'experiment_assignments', 'survey_export_long']) {
       await assert.rejects(db.query(`select * from ${table}`), /permission denied/);

@@ -25,11 +25,11 @@ GROUPS = {
     4: (("starry_night", "personalized"), ("bedroom", "general")),
 }
 PROFILE = ("why", "what", "how")
-ITEMS = ("PP1", "PP2", "PP3", "PU1", "PU3", "CON1", "SAT1")
+ITEMS = ("PP1", "PP2", "PP3", "PU1", "CON1", "SAT1")
 STEPS = ("consent", "why", "what", "how", "context", "viewA", "rateA", "viewB", "rateB", "final")
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]{32,100}")
-CURRENT_SURVEY_VERSION = "5"
-CONTEXT_SURVEY_VERSION = "6"
+CURRENT_SURVEY_VERSION = "7"
+CONTEXT_SURVEY_VERSION = "8"
 
 
 class StudyError(Exception):
@@ -51,7 +51,7 @@ def survey_version():
 
 
 def consent_version():
-    return os.getenv("SURVEY_CONSENT_VERSION", "dev-2").strip()
+    return os.getenv("SURVEY_CONSENT_VERSION", "dev-3").strip()
 
 
 def initial_state():

@@ -1,19 +1,19 @@
-# müze. 설문 버전 5 배포 절차
+# müze. 설문 버전 7 배포 절차
 
-파일럿과 본조사는 20문항이며, WHY·WHAT·HOW에 따른 V2.0과 일반 도슨트를 비교한다. 배포 단계는 연구자가 승인한 뒤 순서대로 진행한다.
+버전 7 파일럿과 본조사는 18문항이며, WHY·WHAT·HOW에 따른 V2.0과 일반 도슨트를 비교한다. 버전 8은 선택 CONTEXT를 포함해 19문항이다. 배포 단계는 연구자가 승인한 뒤 순서대로 진행한다.
 
 ## 1. 연구 참여 안내 확정
 
-현재 동의문 `dev-2`는 파일럿용이다. 연구자가 최종 문구를 승인한 뒤 [src/consent.js](src/consent.js)의 안내문과 `version`을 승인본으로 갱신하고 서버의 `SURVEY_CONSENT_VERSION`도 같은 값으로 설정한다. 서버는 빈 버전과 `dev`로 시작하는 버전으로 본조사를 시작하는 요청을 거부한다.
+현재 동의문 `dev-3`은 버전 7 파일럿용이고 `dev-4`는 CONTEXT 버전 8 파일럿용이다. 연구자가 최종 문구를 승인한 뒤 [src/consent.js](src/consent.js)의 안내문과 버전을 승인본으로 갱신하고 서버의 `SURVEY_CONSENT_VERSION`도 같은 값으로 설정한다. 서버는 빈 버전과 `dev`로 시작하는 버전으로 본조사를 시작하는 요청을 거부한다.
 
 ## 2. Supabase 준비
 
-1. 기존 프로젝트라면 적용 이력과 기존 응답 백업을 확인한다. 새 프로젝트에서는 [001](supabase/001_survey.sql) → [002](supabase/002_exports.sql) → [003](supabase/003_optional_preference_reason.sql) → [004](supabase/004_survey_v3.sql) → [005](supabase/005_survey_v4.sql) → [006](supabase/006_survey_v4_1.sql) → [007](supabase/007_docent_generation_metadata.sql) → [008](supabase/008_survey_v5.sql) 순서로 SQL을 적용한다. 기존 프로젝트에서는 적용되지 않은 번호만 순서대로 실행한다. 007까지 적용됐다면 008만 실행한다.
+1. 기존 프로젝트라면 적용 이력과 기존 응답 백업을 확인한다. 새 프로젝트에서는 [001](supabase/001_survey.sql)부터 [012](supabase/012_survey_v7.sql)까지 번호 순서로 SQL을 적용한다. 기존 프로젝트에서는 적용되지 않은 번호만 순서대로 실행한다. 현재 버전 5/6 운영 DB는 011까지 적용한 뒤 012를 적용한다.
 2. Authentication에서 **Anonymous Sign-Ins**를 활성화한다. 참가자는 로그인 화면 없이 익명 토큰을 받는다. 진행 복구는 같은 브라우저 및 동일한 익명 세션을 기준으로 한다. [Supabase 익명 로그인](https://supabase.com/docs/guides/auth/auth-anonymous)
 3. 기존 연구 테이블의 RLS 및 권한을 유지한다. 익명 토큰에 해당하는 참가자만 서버가 읽고 쓰며, 브라우저의 `anon`·`authenticated` 역할에 연구 테이블·추출 뷰·저장 RPC 접근 권한을 부여하지 않는다. 서버 전용 서비스 역할 키만 RPC 백엔드에 설정한다.
-4. 008 적용 후 이전 버전 응답의 행 수가 유지되는지 확인한다. 새 응답과 배정 블록은 `survey_version = '5'`로 분리된다. 파일럿과 본조사는 별도 `study_mode`와 별도 배정 블록을 사용한다.
+4. 008 적용 후 이전 버전 응답의 행 수가 유지되는지 확인한다. 새 6문항 응답은 버전 7/8의 별도 배정 블록으로 분리된다. 파일럿과 본조사는 별도 `study_mode`와 별도 배정 블록을 사용한다.
 5. 파일럿 전 테스트 응답을 정리할 때는 SQL Editor에서 대상 참가자와 연결된 평가·비교 행을 먼저 조회한다. 승인한 참가자 ID만 사용하고, 백업과 승인 후 평가·비교 행을 참가자보다 먼저 삭제한다. 008을 사용하는 경우 해당 버전의 파일럿 참가자가 모두 정리된 뒤 남은 파일럿 배정 블록을 비울 수 있다. 009부터 버전 5는 참가자 현황을 기준으로 배정한다. `auth.users`, 본조사 응답, 다른 버전의 응답과 DB 구조는 유지한다.
-6. 승인 후 008까지 적용된 프로젝트의 SQL Editor에서 [009_balanced_assignments.sql](supabase/009_balanced_assignments.sql)을 한 번 실행한다. 신규 버전 5 참가자는 완료 인원과 최근 30분 동안 활동한 미완료 인원의 합이 가장 적은 그룹에 배정된다. 합이 같으면 완료 인원이 적은 그룹을 우선하고, 그래도 같으면 무작위로 고른다. 기존 참가자는 기존 그룹으로 계속 참여한다. [group_status.sql](supabase/group_status.sql)로 파일럿·본조사의 배정, 완료, 진행, 장기 미완료 및 완료율을 조회한다. 활동 시각이 없는 기존 응답은 시작 시각과 평가 확정 시각 중 더 최근 시각으로 분류한다.
+6. 승인 후 008까지 적용된 프로젝트의 SQL Editor에서 [009_balanced_assignments.sql](supabase/009_balanced_assignments.sql)을 한 번 실행한다. 신규 버전 5 이상 참가자는 완료 인원과 최근 30분 동안 활동한 미완료 인원의 합이 가장 적은 그룹에 배정된다. 합이 같으면 완료 인원이 적은 그룹을 우선하고, 그래도 같으면 무작위로 고른다. 기존 참가자는 기존 그룹으로 계속 참여한다. [group_status.sql](supabase/group_status.sql)로 파일럿·본조사의 배정, 완료, 진행, 장기 미완료 및 완료율을 조회한다. 활동 시각이 없는 기존 응답은 시작 시각과 평가 확정 시각 중 더 최근 시각으로 분류한다.
 
 ## 3. Vercel 프로젝트 설정
 
@@ -26,8 +26,8 @@ Root Directory를 `survey`, Framework를 **Vite**, Build Command를 `npm run bui
 | `SURVEY_SUPABASE_URL` | 동일 Supabase 프로젝트 URL |
 | `SURVEY_SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 secret key 또는 legacy `service_role` JWT |
 | `SURVEY_MODE` | 파일럿 환경은 `pilot`, 본조사 환경은 `research` |
-| `SURVEY_VERSION` | `5` |
-| `SURVEY_CONSENT_VERSION` | 파일럿은 현재 `dev-2`. 본조사는 승인된 `src/consent.js`의 버전과 동일한 값 |
+| `SURVEY_VERSION` | `7` (CONTEXT 버전은 `8`) |
+| `SURVEY_CONSENT_VERSION` | 버전 7 파일럿은 `dev-3`, 버전 8 파일럿은 `dev-4`. 본조사는 승인된 `src/consent.js`의 버전과 동일한 값 |
 | `SURVEY_HYBRID`, `SURVEY_CONTEXT_ADAPTATION` | 둘 다 `off` |
 | `GEMINI_API_KEY` | 배포 환경에서 비워 둔다 |
 
@@ -42,7 +42,7 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 ## 5. 배포 후 파일럿 검증
 
 1. 파일럿 URL을 로그인되지 않은 브라우저와 외부 모바일 네트워크에서 연다. 연구 참여 안내, WHY → WHAT → HOW → 대기 화면 → 설명 A 전환을 확인한다. 파일럿 배너, CONTEXT 입력, 개발 전용 초기화는 표시되지 않아야 한다. 필요하면 배포 보호 설정에서 외부 참가자의 접근 가능 여부를 확인한다.
-2. 뒤로가기에서 응답이 유지되고 새로고침은 홈으로 이동하는지 확인한다. 미완료 참가자는 시작 버튼으로 이어갈 수 있고, 완료 후 시작 버튼으로 다시 들어가면 새 세션의 동의 화면이 열린다. 설명 A/B 평가 각 7문항과 다시 보기를 확인하고, 최종 비교를 확정할 때 처음으로 개인화 라벨이 표시되는지 확인한다. 서비스 이용의도 제출 후 완료 화면과 같은 세션에서의 중복 제출 방지를 확인한다.
+2. 뒤로가기에서 응답이 유지되고 새로고침은 홈으로 이동하는지 확인한다. 미완료 참가자는 시작 버튼으로 이어갈 수 있고, 완료 후 시작 버튼으로 다시 들어가면 새 세션의 동의 화면이 열린다. 버전 7/8의 설명 A/B 평가가 각각 6문항인지와 다시 보기를 확인하고, 최종 비교를 확정할 때 처음으로 개인화 라벨이 표시되는지 확인한다. 서비스 이용의도 제출 후 완료 화면과 같은 세션에서의 중복 제출 방지를 확인한다.
 3. 파일럿 스냅샷에서 버전 `5`, 모드 `pilot`, `context_used = false`, 개인화 도슨트 버전 `2.0.0`, `generation_method = 'precomputed'`, `generation_api_calls = 0`을 확인한다. 그룹별 현황을 조회해 배정이 버전과 모드별로 집계되는지도 확인한다. 모바일 360–430px에서도 문항, 작품과 버튼을 확인한다.
 4. 파일럿을 종료한 후 수정 사항과 연구자가 승인한 동의문을 반영한다. 같은 Vercel 프로젝트의 Production 환경에서 `SURVEY_MODE=research`와 승인본 `SURVEY_CONSENT_VERSION`을 설정하고 새로 배포한다. 같은 주소에서 새 흐름이 제공되는지 확인한 후 주소를 공유한다. 기존 파일럿 응답과 본조사 응답은 서로 다른 모드로 유지된다.
 
@@ -50,11 +50,11 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 
 `survey/`에서 연구자 DB 접속을 설정한 `psql`로 `psql -f supabase/export.psql`을 실행한다. `survey_long.csv`와 `survey_wide.csv`에는 확정 또는 완료된 `research` 응답만 포함된다. 최종 분석은 `survey_version = '5'`와 `status = 'completed'`를 함께 적용한다. 파일럿 확인이 필요하면 별도 쿼리에서 `study_mode = 'pilot'`로 조회한다. 조사 데이터 추출 파일에는 직접 DB 권한이 필요하며, 연구 저장소에만 보관한다. 이전 버전과 모드의 응답은 삭제하지 않는다.
 
-## 7. 선택 CONTEXT를 포함하는 버전 6
+## 7. 선택 CONTEXT를 포함하는 버전 8
 
-개인정보 처리 및 연구 참여 안내가 확정되기 전에는 공개 파일럿을 버전 5·`dev-2`로 운영한다. 버전 6은 21문항이며 동의 안내에 선택 자유서술의 저장과 Gemini 전송을 표시한다. 버전을 바꾸면 참가자 배정과 응답 집계도 분리된다.
+개인정보 처리 및 연구 참여 안내가 확정되기 전에는 공개 파일럿을 버전 7·`dev-3`으로 운영한다. 버전 8은 19문항이며 동의 안내에 선택 자유서술의 저장과 Gemini 전송을 표시한다. 버전 7·8은 기존 버전 5·6 데이터와 분리된다.
 
-009 적용 후 [010_context_v6.sql](supabase/010_context_v6.sql)을 적용한다. 010은 버전 5 응답과 보안 정책을 유지하고 버전 6의 CONTEXT 저장과 동시 생성 방지, Long·Wide 추출을 추가한다. 원문은 `participants.context_text`에 저장한다. 평가 스냅샷은 생성 방법, 반영 상태, 모델, 소요 시간, 실패 및 대체 정보를 제공한다. CONTEXT를 포함한 CSV는 승인된 연구자만 추출하고 보관한다.
+009 적용 후 [010_context_v6.sql](supabase/010_context_v6.sql)을 적용한다. 010은 버전 5 응답과 보안 정책을 유지하고 버전 6의 CONTEXT 저장과 동시 생성 방지, Long·Wide 추출을 추가한다. 원문은 `participants.context_text`에 저장한다. [012](supabase/012_survey_v7.sql)은 새 버전 7·8의 PU1 단일 문항 저장과 버전별 CSV 평균을 적용하며 기존 PU3 열과 응답은 유지한다. 새 버전의 PU3는 NULL이고 `pu_mean`은 PU1만 사용한다. 평가 스냅샷은 생성 방법, 반영 상태, 모델, 소요 시간, 실패 및 대체 정보를 제공한다. CONTEXT를 포함한 CSV는 승인된 연구자만 추출하고 보관한다.
 
 실제 입력을 활성화하기 전에 아래 내용을 연구자가 확인한다.
 
@@ -62,14 +62,14 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 - 캡스톤 프로젝트 종료 후 3개월 동안 Supabase의 연구 데이터와 내려받은 Long·Wide CSV를 보관한 뒤 연구팀이 삭제한다. 원문 열람은 팀 Untitled 연구팀 구성원 3명으로 제한한다.
 - 정해진 일반 감상 문장으로 매핑된 경우에만 Gemini를 호출한다. 무료 티어에서 전송한 문장과 결과가 품질 개선 또는 검토에 활용될 수 있음을 동의문에 표시한다.
 
-승인 후 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=6`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 승인된 동의문 버전을 넣고, `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`에는 참가자에게 보여줄 확정 문구를 각각 넣는다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 6 시작 요청은 차단된다.
+승인 후 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=8`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 승인된 동의문 버전을 넣고, `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`에는 참가자에게 보여줄 확정 문구를 각각 넣는다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 8 시작 요청은 차단된다.
 
-같은 주소에서 버전을 전환할 경우 새 빌드를 배포한다. 공개 전 가상 CONTEXT로 미입력 시 호출 0회, 정상 생성, 제한 또는 실패 시 동일 프로필 V2.0 대체, 원문과 메타데이터 저장을 확인한다. 본조사 분석 시 버전 6만 선택하고 파일럿은 계속 `study_mode`로 제외한다.
+같은 주소에서 버전을 전환할 경우 새 빌드를 배포한다. 공개 전 가상 CONTEXT로 미입력 시 호출 0회, 정상 생성, 제한 또는 실패 시 동일 프로필 V2.0 대체, 원문과 메타데이터 저장을 확인한다. 본조사 분석 시 버전 8만 선택하고 파일럿은 계속 `study_mode`로 제외한다.
 
 ## 8. 최종 제출 일괄 저장
 
 010까지 적용된 프로젝트의 Supabase SQL Editor에서 [011_atomic_submission.sql](supabase/011_atomic_submission.sql) 전체를 한 번 실행한 뒤 새 프론트엔드와 Python API를 같은 배포로 올린다. 011은 기존 테이블에 현재 시도 식별자와 비공개 설명 스냅샷을 추가하고 서버 전용 RPC를 생성한다. 기존 완료 응답과 추출 뷰는 유지한다. 환경변수를 추가할 필요가 없다.
 
-재접속하면 홈에서 새 시도를 시작한다. 이용 가능한 익명 계정과 미완료 참가자의 그룹은 재사용하며, 이전 시도의 브라우저 입력은 복구하지 않는다. 같은 문서에서 뒤로 가거나 제출 실패 후 다시 시도할 때는 메모리의 입력이 유지된다. 최종 제출 전에는 배정, 제공 설명과 동의 검증 시각 등 필요한 정보만 서버에 기록한다. 버전 6에서도 원문은 최종 제출에서만 기록하고, 외부 호출은 서버에 등록된 일반 표현으로 정확하게 매핑된 경우에만 수행한다.
+재접속하면 홈에서 새 시도를 시작한다. 이용 가능한 익명 계정과 미완료 참가자의 그룹은 재사용하며, 이전 시도의 브라우저 입력은 복구하지 않는다. 같은 문서에서 뒤로 가거나 제출 실패 후 다시 시도할 때는 메모리의 입력이 유지된다. 최종 제출 전에는 배정, 제공 설명과 동의 검증 시각 등 필요한 정보만 서버에 기록한다. 버전 8에서도 원문은 최종 제출에서만 기록하고, 외부 호출은 서버에 등록된 일반 표현으로 정확하게 매핑된 경우에만 수행한다.
 
 배포 직후 기존 공개 URL을 모바일로 열어 동의 및 중간 단계에서 저장 요청이 발생하지 않는지 확인한다. 가상 응답을 최종 제출한 뒤 V5 파일럿 참가자 1행, A/B 평가 2행, 최종 비교 1행을 Supabase에서 확인한다.

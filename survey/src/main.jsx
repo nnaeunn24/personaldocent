@@ -10,8 +10,11 @@ import './style.css';
 
 const surveySteps = ['consent','why','what','how','viewA','rateA','viewB','rateB','final'];
 const contextSteps = [...surveySteps.slice(0, 4), 'context', ...surveySteps.slice(4)];
-const consentVersion = __SURVEY_VERSION__ === '6' ? consent.contextVersion : consent.version;
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const consentVersion = __SURVEY_VERSION__ === '8' ? consent.contextVersion : consent.version;
+const initialDraft = () => ({
+  step: 'consent', consent: false, profile: {}, ratings: { A: {}, B: {} },
+  timings: { A: {}, B: {} }, preferred: '', reason: '',
+});
 
 function Button({ children, outline, ...props }) {
   return <button type="button" className={outline ? 'button outline' : 'button'} {...props}>{children}</button>;
@@ -195,16 +198,18 @@ function App() {
         response = await request(action, { ...params, confirmChange: true });
         changed = true;
       }
-      if (transition && !preparationBack.current) {
+      const minimumPreparationTime = transition && !values.context?.trim() ? 1000 : 0;
+      if (minimumPreparationTime && !preparationBack.current) {
         await new Promise(resolve => {
-          const timer = setTimeout(resolve, Math.max(0, 1600 - (performance.now() - startedAt)));
+          const remaining = Math.max(0, minimumPreparationTime - (performance.now() - startedAt));
+          if (!remaining) return resolve();
+          const timer = setTimeout(resolve, remaining);
           skipPreparationDelay.current = () => { clearTimeout(timer); resolve(); };
         });
       }
       setCurrent(response.data);
       if (action === 'open_attempt') {
         showDraft(response.data.draft);
-        setOnHome(false);
         setAgreed(false);
       }
       if (action === 'prepare_attempt') {
@@ -301,12 +306,16 @@ function App() {
     return () => window.removeEventListener('popstate', onPop);
   });
 
-  if (onHome || !current || !draft) return <Home start={() => {
+  if (onHome || (!current && !draft)) return <Home start={() => {
     if (current) {
       setAgreed(false);
       setOnHome(false);
+    } else {
+      setOnHome(false);
+      setAgreed(false);
+      showDraft(initialDraft());
+      perform('open_attempt');
     }
-    else perform('open_attempt');
   }} busy={busy} error={error} />;
   if (preparing) return <Preparation back={leavePreparation} />;
   if (step === 'done') return <main className="screen finished">
@@ -324,11 +333,11 @@ function App() {
   const letter = step.at(-1);
   const isView = step.startsWith('view');
   const isRate = step.startsWith('rate');
-  const item = current.presentations.find(p => p.explanation_label === letter);
-  const disclosure = current.contextDisclosure;
-  const configured = current.consentVersion === consentVersion &&
-    (__SURVEY_VERSION__ !== '6' || current.mode === 'development' || Boolean(disclosure));
-  const prepared = current.presentations.length > 0;
+  const item = current?.presentations.find(p => p.explanation_label === letter);
+  const disclosure = current?.contextDisclosure;
+  const configured = current?.consentVersion === consentVersion &&
+    (__SURVEY_VERSION__ !== '6' || current?.mode === 'development' || Boolean(disclosure));
+  const prepared = Boolean(current?.presentations.length);
   const chosenProfile = pendingProfile ?? draft.profile;
   const profileChanged = profile.some(([key]) => chosenProfile[key] !== draft.profile[key]);
   const isIntent = step === 'intent';
@@ -345,9 +354,9 @@ function App() {
     contents = <>{title(consent.title)}
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
-      {canResetDevelopmentSession(current.mode) &&
+      {canResetDevelopmentSession(current?.mode) &&
         <p className="notice">{consent.developmentNotice}{hasContext && consent.developmentContextSuffix}</p>}
-      {!configured && <p role="alert">{canResetDevelopmentSession(current.mode)
+      {!configured && !busy && !error && <p role="alert">{canResetDevelopmentSession(current?.mode)
         ? consent.versionMismatch : clientErrors.consentUnavailable}</p>}
       <label className={agreed ? 'choice agreement chosen' : 'choice agreement'}>
         <span>{consent.agreement}</span>
@@ -372,6 +381,11 @@ function App() {
       <textarea aria-label={contextCopy.inputLabel} maxLength="500" value={context ?? ''} onChange={event => setContext(event.target.value)}
         placeholder={contextCopy.placeholder} />
       <p className="hint">{contextCopy.footnote}</p>
+      {disclosure && <div className="context-disclosure" aria-label="개인정보 및 Google Gemini 처리 안내">
+        <p>{disclosure.retention}</p>
+        <p>{disclosure.access}</p>
+        <p>{disclosure.provider_terms}</p>
+      </div>}
       <Button outline disabled={busy} onClick={() => prepare('')}>{buttons.skip}</Button></>;
     footer = next(() => prepare(context), prepared
       ? profileChanged && current.contextUsed && context === null
@@ -420,13 +434,13 @@ function App() {
 
   return <main className={isView ? 'screen viewing' : profileQuestion ? 'screen personalization'
     : step === 'consent' ? 'screen consent-screen' : 'screen'}>
-    {!headerTitle && <DevelopmentReset mode={current.mode} busy={busy} />}
+    {!headerTitle && <DevelopmentReset mode={current?.mode} busy={busy} />}
     <header className={headerTitle ? 'top titled' : 'top'}>
-      {!isIntent && <button aria-label={buttons.previousScreen} type="button" className="back" disabled={busy} onClick={back}><img width="44" height="44" src="/assets/back.svg" alt="" /></button>}
+      {!isIntent && <button aria-label={buttons.previousScreen} type="button" className="back" disabled={busy && step !== 'consent'} onClick={back}><img width="44" height="44" src="/assets/back.svg" alt="" /></button>}
       {headerTitle && <h1 className="screen-title" ref={heading} tabIndex="-1">{headerTitle}</h1>}
-      {headerTitle && <DevelopmentReset mode={current.mode} busy={busy} />}
+      {headerTitle && <DevelopmentReset mode={current?.mode} busy={busy} />}
     </header>
-    <div className="content" aria-busy={busy} inert={busy}>{contents}
+    <div className="content" aria-busy={busy} inert={busy && step !== 'consent'}>{contents}
       {error && <p role="alert" className="error">{error}</p>}
     </div>
     <footer className="bottom">{!isIntent && !isView && !['consent', 'why'].includes(step) && <Button outline onClick={back} disabled={busy}>{buttons.previous}</Button>}{footer}</footer>

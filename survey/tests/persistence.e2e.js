@@ -4,7 +4,7 @@ import { parseEnv } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const mode = process.env.SURVEY_TEST_MODE || 'development';
-const version = process.env.SURVEY_TEST_VERSION || '5';
+const version = process.env.SURVEY_TEST_VERSION || '7';
 const variant = process.env.SURVEY_TEST_CONTEXT || 'skip';
 const contexts = {
   skip: null,
@@ -41,6 +41,7 @@ async function reloadHome() {
 }
 async function agree() {
   const before = calls.length;
+  await page.locator('.content[aria-busy="false"]').waitFor();
   await page.locator('.agreement').click();
   await button('동의하고 계속하기').click();
   await heading(/어떤 경험을 하고 싶나요/).waitFor();
@@ -78,7 +79,7 @@ try {
     await page.locator('.choice').first().click();
     await next();
   }
-  if (version === '6') {
+  if (version === '8') {
     await heading(/기분이나 이야기가 있나요/).waitFor();
     if (syntheticContext === null) {
       await button('건너뛰기').click();
@@ -128,11 +129,11 @@ try {
     const participant = participants[0];
     assert.equal(participant.status, 'completed');
     assert.equal(participant.consent_given, true);
-    assert.equal(participant.consent_version, version === '6' ? 'dev-3' : 'dev-2');
+    assert.equal(participant.consent_version, version === '8' ? 'dev-4' : 'dev-3');
     assert.equal(participant.service_intent, 5);
     assert.ok([1, 2, 3, 4].includes(participant.group_id));
     assert.equal(participant.context_text, syntheticContext);
-    if (version === '6') {
+    if (version === '8') {
       const personal = participant.presentations.find(item => item.condition === 'personalized');
       if (variant === 'generated') {
         assert.equal(personal.generation_api_calls, 1);
@@ -158,6 +159,7 @@ try {
   }
   await reloadHome();
   await start();
+  await page.locator('.content[aria-busy="false"]').waitFor();
   assert.notEqual(calls.at(-1).owner, owner);
   console.log('Mobile: fresh starts, same assignment identity for incomplete attempts, retries and one completed submission verified.');
 } finally {

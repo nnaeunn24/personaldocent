@@ -44,7 +44,7 @@ npm run dev
 
 ## Supabase 연결
 
-본조사용 버전 5의 배포 순서와 배포 후 확인 항목은 [배포 절차](DEPLOYMENT.md)를 따른다.
+현재 설문 버전 7 및 CONTEXT 버전 8의 배포 순서는 [배포 절차](DEPLOYMENT.md)를 따른다.
 
 1. 전용 Supabase 프로젝트에서 Authentication의 Anonymous Sign-Ins를 활성화한다. 브라우저에서 로그인 화면 없이 익명 토큰을 발급받는다. [Supabase 익명 로그인 문서](https://supabase.com/docs/guides/auth/auth-anonymous)
 2. 새 DB는 SQL Editor에서 001부터 [008](supabase/008_survey_v5.sql)까지 순서대로 실행한다. 007까지 적용된 DB는 008만 추가한다.
@@ -55,16 +55,16 @@ npm run dev
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | 브라우저가 익명 인증에 사용할 프로젝트 URL과 공개 키 |
 | `SURVEY_SUPABASE_URL`, `SURVEY_SUPABASE_SERVICE_ROLE_KEY` | 같은 프로젝트 URL과 서버 전용 secret key 또는 legacy service_role JWT |
 | `SURVEY_MODE` | 프론트엔드와 백엔드가 함께 사용한다. `development`는 SQLite, `pilot`과 `research`는 Supabase에만 저장한다. |
-| `SURVEY_VERSION`, `SURVEY_CONSENT_VERSION` | 현재 설문은 `SURVEY_VERSION=5`이다. 동의 버전은 `src/consent.js`와 일치해야 한다. |
+| `SURVEY_VERSION`, `SURVEY_CONSENT_VERSION` | 현재 설문은 `SURVEY_VERSION=7` (`dev-3`)이다. CONTEXT를 활성화할 때는 버전 8 (`dev-4`)을 사용한다. 동의 버전은 `src/consent.js`와 일치해야 한다. |
 | `SURVEY_CONTEXT_ADAPTATION`, `SURVEY_HYBRID`, `SURVEY_GEMINI_MODEL`, `GEMINI_API_KEY` | 로컬 개발용 생성 설정. 새 방식을 확인하려면 `SURVEY_CONTEXT_ADAPTATION=on`으로 Python을 시작한다. 기존 HYBRID는 비교용이다. 모델 기본값은 `gemini-3.5-flash-lite`이며 API 키는 서버에서만 사용한다. |
 
 본 연구 시작 전 연구자가 확정한 동의 안내 본문을 `src/consent.js`에 넣고 동의 버전을 갱신한다. `research` 모드는 개발용 동의 버전을 거부한다. 익명 사용자의 데이터베이스 직접 접근은 막고, 서버는 Supabase가 확인한 사용자 ID에 해당하는 응답만 반환한다. 파일럿과 본 연구는 별도 배정 블록과 응답으로 저장된다.
 
-새로고침하면 홈으로 이동한다. 같은 브라우저에서 ‘설문 시작하기’를 누르면 미완료 계정과 실험 그룹을 재사용해 새 시도를 열고, 제출을 마친 계정은 새 익명 세션으로 시작한다. 응답은 같은 문서의 메모리에 유지하다가 최종 제출에서 한 번에 저장한다. 동의 여부와 버전은 기존 참가자 컬럼에, 서버의 동의 검증 시각은 `participants.draft.consent_at`에 기록한다. 버전 5의 파일럿과 본조사는 20문항이며 HOW 다음에 설명 A를 보여준다. 개인화 조건에는 Gemini 호출 없이 같은 프로필의 V2.0을 제공한다.
+새로고침하면 홈으로 이동한다. ‘설문 시작하기’를 누르면 연구 참여 안내를 먼저 표시하는 동안 익명 세션 확인과 시도·그룹 초기화를 진행한다. 같은 브라우저의 미완료 계정과 실험 그룹은 재사용하고, 제출을 마친 계정은 새 익명 세션으로 시작한다. 응답은 같은 문서의 메모리에 유지하다가 최종 제출에서 한 번에 저장한다. 동의 여부와 버전은 기존 참가자 컬럼에, 서버의 동의 검증 시각은 `participants.draft.consent_at`에 기록한다. 버전 7은 18문항, CONTEXT를 포함하는 버전 8은 19문항이며 HOW 다음에 설명 A를 보여준다. CONTEXT를 입력하지 않으면 Gemini 호출 없이 같은 프로필의 V2.0을 제공한다. 버전 5·6의 기존 응답은 삭제하지 않고 새 버전과 분리한다.
 
 새 방식의 검증과 운영 판단은 [CONTEXT ADAPTATION 결과](../CONTEXT_ADAPTATION_FINAL.md)에, 이전 HYBRID 비교는 [기존 보고서](../FINAL_DOCENT_VALIDATION.md)에 있다. 파일럿·연구 모드는 생성 플래그와 관계없이 참가자 CONTEXT를 외부로 전송하지 않는다. 새 방식의 `adapted`는 자동 검사와 중복 비교를 통과한 후보를, `profile_only`는 V2.0을 그대로 제시한 경우를 뜻한다. 두 상태 모두 인간의 사실성 검수나 개인화 체감 평가를 대신하지 않는다. 오류 코드는 별도의 개인정보 없는 발표 스냅샷 필드에만 보존한다.
 
-버전 4와 4.1은 A/B별 평가 7문항을 각각 한 페이지에 제시한다. 최종 비교에서 다음으로 이동하면 서버가 A/B 평가와 최종 비교를 확정하고 개인화 설명의 A/B 라벨을 반환한다. 이 시점을 `evaluation_locked_at`에 기록한다. 새로고침 시 확정 상태를 복구하며 최종 제출은 별도 서비스 이용의도 점수만 저장한다. 4.1은 PU3 문구 변경을 구분하기 위한 버전이다. 두 버전의 PU 계산은 동일하며, 4.1 접속 시 기존 응답을 보존하고 별도 참가자 응답과 배정을 시작한다. CSV에서는 `survey_version`으로 문구 변경 전후를 구분한다.
+최종 비교에서 다음을 누르는 `preview_attempt`는 제출 전 A/B 평가와 비교 응답의 완전성을 서버에서 확인하고, 확정된 개인화 설명의 라벨만 반환한다. 이 확인을 건너뛰면 비교 응답을 확정하기 전에 실험 조건이 노출될 수 있으므로 호출을 유지한다. 개인화 설명과 배정은 기존 서버 스냅샷을 재사용하며, 실제 설문 응답은 최종 제출에서 한 번에 저장한다. 새로고침 시 확정 상태를 복구한다. 버전 7·8의 PU1은 작품 이해와 감상을 함께 묻는 단일 문항이며, PU3는 새 응답에 저장하지 않는다. 기존 데이터의 `pu3` 열은 제거하지 않아 과거 버전 결과를 유지하며 새 버전에서는 NULL이다. CSV의 `pu_mean`은 버전 7·8에서 PU1만 사용한다.
 
 뒤로 이동해도 기존 설명과 평가를 유지한다. 프로필이 실제로 바뀌고 참가자가 확인하면 개인화 설명, 해당 설명의 평가와 최종 비교를 갱신한다. 감상 맥락 입력은 로컬 개발용 생성 플래그를 켰을 때만 표시한다.
 

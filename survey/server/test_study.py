@@ -18,7 +18,7 @@ class SurveyTests(unittest.TestCase):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.dict(os.environ, {
             "SURVEY_DEV_DB": str(Path(tmp) / "test.sqlite"), "SURVEY_MODE": "development",
-            "SURVEY_HYBRID": "off", "SURVEY_CONTEXT_ADAPTATION": "off", "SURVEY_VERSION": "5",
+            "SURVEY_HYBRID": "off", "SURVEY_CONTEXT_ADAPTATION": "off", "SURVEY_VERSION": "7",
         }))
         self.owner = "a" * 32
         self.profile = {"why": "DISCOVERY", "what": "VISUAL", "how": "BASIC"}
@@ -168,12 +168,12 @@ class SurveyTests(unittest.TestCase):
                     self.assertEqual(disconnected.exception.status, 503)
             local.assert_not_called()
 
-    def test_version_six_context_stays_private_and_preserves_fallback_snapshot(self):
+    def test_version_eight_context_stays_private_and_preserves_fallback_snapshot(self):
         context = "  가상의 방문자는 조용한 저녁을 떠올립니다. "
         env = {
-            "SURVEY_MODE": "pilot", "SURVEY_VERSION": "6", "SURVEY_CONSENT_VERSION": "dev-3",
+            "SURVEY_MODE": "pilot", "SURVEY_VERSION": "8", "SURVEY_CONSENT_VERSION": "dev-4",
             "SURVEY_CONTEXT_ADAPTATION": "on", "GEMINI_API_KEY": "synthetic-only",
-            "SURVEY_CONTEXT_APPROVED_CONSENT_VERSION": "dev-3",
+            "SURVEY_CONTEXT_APPROVED_CONSENT_VERSION": "dev-4",
             "SURVEY_CONTEXT_RETENTION": "test", "SURVEY_CONTEXT_ACCESS": "test",
             "SURVEY_CONTEXT_PROVIDER_TERMS": "test",
         }
@@ -186,7 +186,7 @@ class SurveyTests(unittest.TestCase):
         ):
             row = {
                 "group_id": 1, "revision": 2, "presentations": [], "status": "in_progress",
-                "draft": {"step": "context", "consent": True, "consent_version": "dev-3",
+                "draft": {"step": "context", "consent": True, "consent_version": "dev-4",
                           "profile": {}, "ratings": {"A": {}, "B": {}}, "timings": {"A": {}, "B": {}}},
             }
             store = hosted.return_value
@@ -200,7 +200,7 @@ class SurveyTests(unittest.TestCase):
 
             store.operation.side_effect = operation
             requested = {"action": "prepare_attempt", "attemptId": attempt_id,
-                         "revision": 2, "context": context, "consent": True, "eligible": True, "consentVersion": "dev-3",
+                         "revision": 2, "context": context, "consent": True, "eligible": True, "consentVersion": "dev-4",
                          "draft": {**row["draft"], "profile": self.profile}}
             with patch.dict(os.environ, {"VERCEL": "1"}):
                 with self.assertRaises(StudyError) as outside:
@@ -279,7 +279,7 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(saved["draft"]["consent_at"], timestamp)
 
     def test_research_rejects_unapproved_consent(self):
-        for version in ("", "dev-2", " DEV-2 "):
+        for version in ("", "dev-3", " DEV-3 "):
             with self.subTest(version=version), patch.dict(os.environ, {
                 "SURVEY_MODE": "research", "SURVEY_CONSENT_VERSION": version,
             }), patch("server.http.HostedStore") as hosted:
@@ -322,6 +322,8 @@ class SurveyTests(unittest.TestCase):
                 self.assertEqual(rejected["validation_issue"], "Plain narrative ending")
 
     def test_private_draft_progress_idempotence_and_rating_validation(self):
+        self.assertEqual(len(ITEMS), 6)
+
         def request(action, **values):
             return handle({"session": self.owner, "action": action, **values}, "")
 
@@ -346,7 +348,9 @@ class SurveyTests(unittest.TestCase):
         draft["ratings"] = {letter: dict.fromkeys(ITEMS, 6) for letter in "AB"}
         with self.assertRaises(StudyError):
             request("finish", revision=saved["revision"], serviceIntent=7)
+        draft["ratings"]["A"]["PU3"] = 2
         revealed = request("reveal", revision=saved["revision"], draft=draft)
+        self.assertNotIn("PU3", revealed["draft"]["ratings"]["A"])
         row = LocalStore(self.owner).operation("get")
         expected = next(item["explanation_label"] for item in row["presentations"] if item["condition"] == "personalized")
         self.assertEqual(revealed["personalizedLabel"], expected)
@@ -360,7 +364,7 @@ class SurveyTests(unittest.TestCase):
                 request("finish", revision=revealed["revision"], serviceIntent=invalid)
         finished = request("finish", revision=revealed["revision"], serviceIntent=7, draft=changed)
         self.assertTrue(finished["completed"])
-        self.assertEqual(finished["surveyVersion"], "5")
+        self.assertEqual(finished["surveyVersion"], "7")
         self.assertEqual(finished["draft"]["preferred"], "A")
         self.assertEqual(finished["draft"]["reason"], "")
         draft["reason"] = "중복 저장"
