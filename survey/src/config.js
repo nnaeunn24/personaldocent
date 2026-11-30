@@ -96,11 +96,13 @@ export const finalCopy = {
 };
 
 // 서비스 이용의도. 안내의 설명 A/B는 서버가 공개한 실제 배정을 사용합니다.
+
 export const serviceIntentCopy = {
   title: '서비스 이용의도',
-  introduction: label => `앞서 감상하신 ${label}는\n여러분의 응답을 바탕으로 제공된 개인화 AI 도슨트 설명입니다.`,
-  question: label => `앞으로 다른 작품을 감상할 때도\n${label}와 같은 도슨트 서비스를 이용하고 싶다.`,
+  introduction: label => `앞서 감상하신 ${label}는\n여러분의 감상 선호를 반영한 개인화 AI 도슨트입니다.`,
+  question: label => `앞으로 다른 작품을 감상할 때도\n이와 같은 개인화 AI 도슨트 서비스를 이용하고 싶다.`,
 };
+
 
 // 설문 완료
 export const completionCopy = {
