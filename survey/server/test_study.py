@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from .http import handle
@@ -95,6 +96,134 @@ class SurveyTests(unittest.TestCase):
                     with patch.dict(os.environ, {"SURVEY_MODE": study_mode, "SURVEY_HYBRID": "on"}):
                         self.assertEqual(presentations_for(2, self.profile, "테스트 맥락")[0]["generation_api_calls"], 0)
                 generate.assert_not_called()
+
+    def test_context_attempt_generation_and_private_submission(self):
+        from .context_policy import CONTEXT_THEMES
+        from .generation_runtime import generator
+
+        raw = "새로운 시작을 앞두고 있어서 설레면서도 조금 불안해요."
+        profile = {**self.profile, "how": "ADVANCED"}
+        base = {"session": self.owner, "attemptId": "aba1c04d-19ec-4b05-a578-45b26bc5f062"}
+
+        def request(action, **values):
+            return handle({**base, "action": action, **values}, "")
+
+        def adapted(**values):
+            prompt = values["contents"]
+            self.assertIn(CONTEXT_THEMES["new_start"], prompt)
+            self.assertNotIn(raw, prompt)
+            for choice in profile.values():
+                self.assertIn(f'": "{choice}"', prompt)
+            schema = values["config"].response_json_schema
+            focus = schema["properties"]["context_evidence"]["items"]["enum"]
+            paragraphs = [
+                "먼저 화면에서 이어지는 선의 방향을 눈으로 따라가 보세요. 한 가지 방향으로 흐르는 듯하다가 옆으로 기울어진 선이 더해지면 시선이 잠시 다른 곳에서 멈춥니다. 가까이 놓인 두 방향을 번갈아 살피면 처음에는 눈에 띄지 않던 화면의 변화가 조금씩 드러납니다.",
+                "색이 갈라지는 경계에서도 같은 움직임을 찾아볼 수 있습니다. 또렷한 경계를 따라가던 눈이 주변의 넓은 색면으로 옮겨 가면, 각 부분이 따로 떨어져 보이기보다 화면의 구성을 함께 이루고 있다는 점이 눈에 들어옵니다. 서로 다른 요소가 만나는 위치를 비교해 보세요.",
+                "이제 처음 시선이 머물렀던 곳과 마지막으로 바라본 곳을 비교해 보세요. 익숙해진 방향과 새로 발견한 방향이 한 화면 안에 나란히 남습니다. 멀리서 전체 구도를 한 번 더 살피면, 처음 눈에 들어온 부분과 뒤늦게 발견한 부분이 어떤 대조를 이루는지 확인할 수 있습니다.",
+            ]
+            return SimpleNamespace(text=json.dumps({
+                "paragraphs": paragraphs, "context_status": "adapted",
+                "context_evidence": focus[:1], "adaptation_summary": "서로 다른 선의 방향이 시선을 옮깁니다.",
+            }), usage_metadata=None)
+
+        with (
+            patch.dict(os.environ, {"SURVEY_VERSION": "8", "SURVEY_CONSENT_VERSION": "dev-4",
+                                    "SURVEY_CONTEXT_ADAPTATION": "on", "GEMINI_API_KEY": "test"}),
+            patch.dict(sys.modules, {"generator": SimpleNamespace()}),
+            patch.object(generator, "LAST_CALL", {}),
+            patch.object(generator.time, "sleep"),
+            patch.object(generator.genai, "Client") as client,
+        ):
+            model = client.return_value.models.generate_content
+            opened = request("open_attempt", consentVersion="dev-4")
+            self.assertTrue(opened["contextEnabled"])
+            draft = {**opened["draft"], "step": "context", "profile": profile}
+            params = {"draft": draft, "consent": True, "consentVersion": "dev-4"}
+            skipped = request("prepare_attempt", **params, revision=opened["revision"], context="")
+            whitespace = request("prepare_attempt", **params, revision=skipped["revision"], context="   ")
+            self.assertEqual(skipped, whitespace)
+            model.assert_not_called()
+            with self.assertRaisesRegex(StudyError, "500자") as too_long:
+                request("prepare_attempt", **params, revision=skipped["revision"], context="가" * 501)
+            self.assertEqual(too_long.exception.status, 422)
+
+            model.side_effect = adapted
+            self.assertTrue(request("prepare_attempt", **params, revision=skipped["revision"],
+                                    context=raw)["confirmationRequired"])
+            generated = request("prepare_attempt", **params, revision=skipped["revision"], context=raw, confirmChange=True)
+            self.assertEqual(generated["contextDebug"]["context_status"], "adapted", generated["contextDebug"])
+            same = request("prepare_attempt", **params, revision=generated["revision"], context=raw)
+            self.assertEqual(same["presentations"], generated["presentations"])
+            model.assert_called_once()
+            row = LocalStore(self.owner).operation("get")
+            snapshot = row["attempt_snapshot"]
+            personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
+            index = personal["presentation_order"] - 1
+            self.assertEqual(skipped["presentations"][1 - index], generated["presentations"][1 - index])
+            self.assertNotEqual(skipped["presentations"][index], generated["presentations"][index])
+            self.assertNotIn("personalizedLabel", generated)
+            self.assertNotIn(raw, json.dumps([row, generated], ensure_ascii=False))
+
+            at_limit = request("prepare_attempt", **params, revision=generated["revision"],
+                               context=raw.ljust(500, "가"), confirmChange=True)
+            self.assertEqual(at_limit["contextDebug"]["context_status"], "adapted")
+            self.assertEqual(model.call_count, 2)
+
+            ratings = {letter: dict.fromkeys(ITEMS, 5) for letter in "AB"}
+            draft["ratings"] = ratings
+            model.side_effect = TimeoutError("sensitive provider error")
+            mixed = "시험이 끝났어요!\n이제 좀 쉬고 싶어요 :)"
+            fallback = request("prepare_attempt", **params, revision=at_limit["revision"],
+                               context=mixed, confirmChange=True)
+            self.assertEqual(fallback["presentations"], skipped["presentations"])
+            self.assertEqual(fallback["contextDebug"]["generation_status"], "failed")
+            self.assertEqual(fallback["contextDebug"]["fallback_reason"], "timeout")
+            self.assertEqual(fallback["draft"]["ratings"]["AB"[index]], {})
+            self.assertEqual(fallback["draft"]["ratings"]["AB"[1 - index]], ratings["AB"[1 - index]])
+            self.assertNotIn(mixed, str(fallback))
+            self.assertNotIn("sensitive provider error", str(fallback))
+
+            complete = {"draft": {**draft, "step": "final", "preferred": "A"}, "revision": fallback["revision"],
+                        "preparationFingerprint": fallback["preparationFingerprint"]}
+            request("preview_attempt", **complete, presentations=fallback["presentations"])
+            submitted = request("submit_attempt", **complete, serviceIntent=5)
+            self.assertTrue(submitted["completed"])
+            saved = LocalStore(self.owner).operation("get")
+            self.assertIsNone(saved["context_text"])
+            self.assertNotIn(mixed, json.dumps(saved, ensure_ascii=False))
+
+    def test_context_adapter_reports_provider_and_validation_failures(self):
+        from .generation_runtime import generator
+        from .study import generate_adaptation
+
+        raw = "요즘 조금 지쳐 있어요."
+        reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            result = generate_adaptation("bedroom", self.profile, raw, reference)
+            self.assertEqual((result["failure"], result["calls"]), ("missing_key", 0))
+
+        quota = RuntimeError("quota details")
+        quota.code = 429
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test"}),
+            patch.object(generator, "LAST_CALL", {}),
+            patch.object(generator.time, "sleep"),
+            patch.object(generator.genai, "Client") as client,
+        ):
+            model = client.return_value.models.generate_content
+            long_input = raw.ljust(500, "가")
+            for output, failure in (
+                (quota, "quota"), (ConnectionError("network details"), "api_error"),
+                ("not JSON", "invalid_structure"),
+                (json.dumps({"paragraphs": ["하나", "둘"], "context_status": "adapted",
+                             "adaptation_summary": "감상 관점"}), "invalid_style"),
+            ):
+                with self.subTest(failure=failure):
+                    model.side_effect = [output if isinstance(output, Exception) else
+                                         SimpleNamespace(text=output, usage_metadata=None)]
+                    result = generate_adaptation("bedroom", self.profile, long_input, reference)
+                    self.assertEqual((result["failure"], result["calls"]), (failure, 1))
+                    self.assertNotIn(raw, model.call_args.kwargs["contents"])
 
     def test_adaptation_rejects_private_text_and_downgrades_copy(self):
         from .context_adaptation import validate
@@ -257,12 +386,20 @@ class SurveyTests(unittest.TestCase):
             self.assertEqual(personal["generation_api_calls"], 0)
             safe = {**requested, "context": "색의 대비를 보고 싶어요.", "revision": row["revision"],
                     "confirmChange": True}
-            handle(safe, "Bearer test")
+            updated = handle(safe, "Bearer test")
             handle(safe, "Bearer test")
             generate.assert_called_once()
             self.assertNotEqual(generate.call_args.args[2], safe["context"])
             personal = next(item for item in row["attempt_snapshot"]["presentations"] if item["condition"] == "personalized")
             self.assertEqual(personal["fallback_reason"], "quota")
+            self.assertNotIn("contextDebug", updated)
+            final = {**requested, "action": "submit_attempt", "revision": updated["revision"],
+                     "preparationFingerprint": updated["preparationFingerprint"], "serviceIntent": 5,
+                     "draft": {**requested["draft"], "step": "final", "preferred": "A",
+                               "ratings": {letter: dict.fromkeys(ITEMS, 5) for letter in "AB"}}}
+            self.assertTrue(handle(final, "Bearer test")["completed"])
+            self.assertNotIn("context_text", store.operation.call_args.kwargs)
+            self.assertIsNone(row["context_text"])
 
     def test_preview_reclaims_only_the_matching_attempt_and_preserves_ratings(self):
         first_id = "aba1c04d-19ec-4b05-a578-45b26bc5f062"

@@ -74,8 +74,8 @@ def focus_ids(artwork, context):
 
 @lru_cache(maxsize=80)
 def artwork_evidence(artwork, what, focus):
-    from generator import BASE_DIR
-    from selector import load_knowledge, load_relations
+    from .generation_runtime.generator import BASE_DIR
+    from .generation_runtime.selector import load_knowledge, load_relations
 
     metadata = json.loads((BASE_DIR / "data" / artwork / "artwork.json").read_text(encoding="utf-8-sig"))
     knowledge = load_knowledge(artwork)
@@ -176,7 +176,7 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False):
 def generate(artwork, profile, context, reference, *, capture=False):
     if not is_generalized_context(context):
         return {"calls": 0, "model": None, "failure": "context_not_generalized"}
-    from generator import BASE_DIR, CALL_OBSERVER, call_model, render_template
+    from .generation_runtime.generator import BASE_DIR, CALL_OBSERVER, call_model, render_template
 
     model = os.getenv("SURVEY_GEMINI_MODEL", DEFAULT_MODEL)
     template = (BASE_DIR / "prompts/adaptive_context_adaptation.txt").read_text(encoding="utf-8")
@@ -211,12 +211,13 @@ def generate(artwork, profile, context, reference, *, capture=False):
             try:
                 output = json.loads(usage["text"])
                 result = validate(output, reference, context, artwork, focus=focus, capture=capture)
-            except (ValueError, TypeError):
+            except (KeyError, ValueError, TypeError):
                 result = {"failure": "invalid_structure"}
             if trace is not None:
                 trace[-1].update(response=usage["text"], validation=result.copy())
             failure = result.get("failure")
-            if failure not in ("length", "invalid_register") or attempt or time.monotonic() - started >= 15:
+            if (failure not in ("length", "invalid_register") or attempt
+                    or "paragraphs" not in output or time.monotonic() - started >= 15):
                 break
             previous = [" ".join(p.split()) for p in output["paragraphs"]]
             initial_length = sum(map(len, previous)) + 2 * (len(previous) - 1)

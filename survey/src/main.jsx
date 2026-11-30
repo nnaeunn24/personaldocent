@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { canResetDevelopmentSession, newSession, request, resetDevelopmentSession, surveyErrorMessage } from './api';
 import {
-  artworks, artworkCopy, buttons, clientErrors, completionCopy, contextCopy, explanationLabels as labels,
+  artworks, artworkCopy, buttons, clientErrors, completionCopy, contextCopy, CONTEXT_MAX_LENGTH,
+  CONTEXT_SURVEY_VERSION, explanationLabels as labels,
   finalCopy, homeCopy, profile, profileHint, ratingCopy, ratings, scaleCopy, serviceIntentCopy,
 } from './config';
 import { consent } from './consent';
@@ -10,7 +11,7 @@ import './style.css';
 
 const surveySteps = ['consent','why','what','how','viewA','rateA','viewB','rateB','final'];
 const contextSteps = [...surveySteps.slice(0, 4), 'context', ...surveySteps.slice(4)];
-const consentVersion = __SURVEY_VERSION__ === '8' ? consent.contextVersion : consent.version;
+const consentVersion = __SURVEY_VERSION__ === CONTEXT_SURVEY_VERSION ? consent.contextVersion : consent.version;
 const initialDraft = () => ({
   step: 'consent', consent: false, profile: {}, ratings: { A: {}, B: {} },
   timings: { A: {}, B: {} }, preferred: '', reason: '',
@@ -192,11 +193,9 @@ function App() {
         response = await request(action, params);
         if (response.data.completed) throw new Error(clientErrors.connection);
       }
-      let changed = false;
       if (response.data.confirmationRequired) {
         if (!window.confirm(contextCopy.confirmChange)) return;
         response = await request(action, { ...params, confirmChange: true });
-        changed = true;
       }
       const minimumPreparationTime = transition && !values.context?.trim() ? 1000 : 0;
       if (minimumPreparationTime && !preparationBack.current) {
@@ -214,21 +213,17 @@ function App() {
       }
       if (action === 'prepare_attempt') {
         const next = { ...local.current, profile: values.draft.profile, step: preparationBack.current || 'viewA' };
-        if (changed) {
-          next.ratings = { ...next.ratings };
-          next.timings = { ...next.timings };
-          for (const item of response.data.presentations) {
-            if (current.presentations.find(previous => previous.explanation_label === item.explanation_label)?.docent_text !== item.docent_text) {
-              next.ratings[item.explanation_label] = {};
-              next.timings[item.explanation_label] = {};
-            }
-          }
-          Object.assign(next, { preferred: '', reason: '' });
+        if (current.presentations.length && response.data.revision !== current.revision) {
+          const { ratings, timings } = response.data.draft;
+          Object.assign(next, { ratings, timings, preferred: '', reason: '' });
+        }
+        if (import.meta.env.DEV && response.data.contextDebug) {
+          console.debug('Survey CONTEXT', response.data.contextDebug);
         }
         showDraft(next);
         setPendingProfile(null);
         setContext(values.context);
-        preparedContext.current = values.context;
+        preparedContext.current = response.data.preparationFingerprint;
       }
     } catch (failure) {
       const errorAction = { open_attempt: 'start', prepare_attempt: 'prepare',
@@ -244,7 +239,7 @@ function App() {
   }
 
   const preparedContext = useRef(null);
-  const hasContext = current?.contextEnabled;
+  const hasContext = current?.surveyVersion === CONTEXT_SURVEY_VERSION && current.contextEnabled;
   const step = current?.completed ? 'done' : current?.personalizedLabel ? 'intent' : onHome ? null : draft?.step;
   const steps = hasContext ? contextSteps : surveySteps;
   useEffect(() => {
@@ -274,9 +269,13 @@ function App() {
     return { timings: { ...draft.timings, [letter]: { ...draft.timings[letter], [key]: Date.now() } } };
   }
   function prepare(value) {
+    if (value?.length > CONTEXT_MAX_LENGTH) {
+      setError(contextCopy.tooLong);
+      return;
+    }
     perform('prepare_attempt', { consent: local.current.consent,
       eligible: current.contextDisclosure ? local.current.consent : undefined,
-      draft: { ...local.current, profile: pendingProfile ?? local.current.profile }, context: value },
+      draft: { ...local.current, profile: pendingProfile ?? local.current.profile }, context: value?.trim() ? value : '' },
     !current.presentations.length && !preparationShown.current);
   }
 
@@ -336,7 +335,7 @@ function App() {
   const item = current?.presentations.find(p => p.explanation_label === letter);
   const disclosure = current?.contextDisclosure;
   const configured = current?.consentVersion === consentVersion &&
-    (__SURVEY_VERSION__ !== '6' || current?.mode === 'development' || Boolean(disclosure));
+    (__SURVEY_VERSION__ !== CONTEXT_SURVEY_VERSION || current?.mode === 'development' || Boolean(disclosure));
   const prepared = Boolean(current?.presentations.length);
   const chosenProfile = pendingProfile ?? draft.profile;
   const profileChanged = profile.some(([key]) => chosenProfile[key] !== draft.profile[key]);
@@ -378,15 +377,13 @@ function App() {
     contents = <>{title(contextCopy.title)}
       <p className="hint">{contextCopy.hint}</p>
       {context === null && current.contextUsed && <p className="hint">{profileChanged ? contextCopy.reenter : contextCopy.kept}</p>}
-      <textarea aria-label={contextCopy.inputLabel} maxLength="500" value={context ?? ''} onChange={event => setContext(event.target.value)}
+      <textarea aria-label={contextCopy.inputLabel} maxLength={CONTEXT_MAX_LENGTH} value={context ?? ''} onChange={event => setContext(event.target.value)}
         placeholder={contextCopy.placeholder} />
       <div className="context-disclosure">
         {contextCopy.footnotes.map(text => <p key={text}>{text}</p>)}
       </div>
       <Button outline disabled={busy} onClick={() => prepare('')}>{buttons.skip}</Button></>;
-    footer = next(() => prepare(context), prepared
-      ? profileChanged && current.contextUsed && context === null
-      : !context?.trim());
+    footer = next(() => prepare(context), prepared && profileChanged && current.contextUsed && context === null);
   } else if (isView) {
     headerTitle = labels[letter];
     contents = <Artwork item={item} />;
@@ -415,7 +412,9 @@ function App() {
             setServiceIntent(value);
           }} />
       </Question></>;
-    footer = next(() => perform('submit_attempt', { draft: local.current, context: preparedContext.current, serviceIntent }), !serviceIntent, buttons.submit);
+    footer = next(() => perform('submit_attempt', {
+      draft: local.current, preparationFingerprint: preparedContext.current, serviceIntent,
+    }), !serviceIntent, buttons.submit);
   } else {
     const whyText = draft.preferred === 'similar' ? finalCopy.similarReason : finalCopy.preferenceReason;
     headerTitle = finalCopy.title;
@@ -427,7 +426,7 @@ function App() {
         <textarea id="preference-reason" placeholder={finalCopy.placeholder} value={draft.reason} maxLength="2000" onChange={event => set('reason', event.target.value)} />
       </Question></>;
     footer = next(() => perform('preview_attempt', {
-      draft: local.current, context: preparedContext.current, presentations: current.presentations,
+      draft: local.current, preparationFingerprint: preparedContext.current, presentations: current.presentations,
     }), !draft.preferred);
   }
 

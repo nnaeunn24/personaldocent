@@ -50,10 +50,13 @@ export const profile = [
 ];
 
 // CONTEXT
+export const CONTEXT_SURVEY_VERSION = '8';
+export const CONTEXT_MAX_LENGTH = 500;
 export const contextCopy = {
   title: '오늘 작품 감상에 반영하고 싶은\n기분이나 이야기가 있나요?(선택)',
   hint: '현재의 기분이나 작품을 바라보고 싶은 관점을 자유롭게 적어주세요.',
   inputLabel: '개인적인 이야기',
+  tooLong: '감상 이야기는 500자 이내로 입력해 주세요.',
   placeholder: '예: 새로운 시작에 대한 설렘, 일상에서 벗어나 편안한 시간을 보내고 싶어요.',
   footnotes: [
     '개인을 식별할 수 있는 정보나 민감한 개인정보는 입력하지 말아 주세요.',

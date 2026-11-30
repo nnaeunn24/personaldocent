@@ -5,10 +5,24 @@ import json
 from uuid import UUID, uuid4
 
 from .context_policy import generalize_context
-from .study import StudyError, clean_draft, initial_state, now, presentations_for, public_state, validate_complete, validate_ready
+from .study import (
+    CONTEXT_SURVEY_VERSION, StudyError, clean_draft, initial_state, now, presentations_for,
+    public_state, survey_version, validate_complete, validate_ready,
+)
+
+
+def read_context(body, allowed):
+    value = body.get("context") if allowed else None
+    if value is not None and (
+        not isinstance(value, str) or len(value) > 500
+        or any(ch == "\0" or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+    ):
+        raise StudyError("감상 이야기는 유효한 문자로 500자 이내로 입력해 주세요.", 422)
+    return value if value and value.strip() else None
 
 
 def attempt_request(store, action, body, version, *, development, hosted_context):
+    allow_context = survey_version() == CONTEXT_SURVEY_VERSION and (development or hosted_context)
     try:
         attempt_id = str(UUID(body["attemptId"]))
     except (KeyError, ValueError, TypeError, AttributeError):
@@ -32,6 +46,33 @@ def attempt_request(store, action, body, version, *, development, hosted_context
         key = getattr(store, "key", store.owner)
         return hmac.digest(key.encode(), json.dumps(value, sort_keys=True).encode(), "sha256").hex()
 
+    def prepared_fingerprint(profile):
+        supplied = body.get("preparationFingerprint")
+        if isinstance(supplied, str) and len(supplied) == 64:
+            return supplied
+        return fingerprint([profile, read_context(body, allow_context)])
+
+    def prepared_state(row, reset_evaluation=False):
+        response = state(row)
+        snapshot = row["attempt_snapshot"]
+        response["preparationFingerprint"] = snapshot["fingerprint"]
+        personal = next(item for item in snapshot["presentations"]
+                        if item["condition"] == "personalized")
+        if reset_evaluation:
+            label = personal["explanation_label"]
+            draft["ratings"][label] = {}
+            draft["timings"][label] = {}
+            response["draft"].update(ratings=draft["ratings"], timings=draft["timings"])
+        if development and allow_context:
+            response["contextDebug"] = {
+                "contextSubmitted": response["contextUsed"],
+                "adaptationRequested": response["contextUsed"] and personal.get("generation_version") is not None,
+                **{key: personal.get(key) for key in (
+                    "generation_status", "context_status", "fallback_used", "fallback_reason",
+                )},
+            }
+        return response
+
     if action == "open_attempt":
         return state(operation("open", draft=initial_state()))
     preview = action == "preview_attempt"
@@ -42,19 +83,12 @@ def attempt_request(store, action, body, version, *, development, hosted_context
             raise StudyError("설문 응답을 확인해 주세요.")
         previous = {**initial_state(), "consent": True, "consent_version": version}
         draft = clean_draft(raw, previous, True,
-                            allow_profile_change=True, allow_context=development or hosted_context)
+                            allow_profile_change=True, allow_context=allow_context)
         public_presentations = body.get("presentations")
         validate_complete(draft, public_presentations if isinstance(public_presentations, list) else [])
-        submitted_context = body.get("context") if development or hosted_context else None
-        if submitted_context is not None and (
-            not isinstance(submitted_context, str) or len(submitted_context) > 500
-            or any(ch == "\0" or 0xD800 <= ord(ch) <= 0xDFFF for ch in submitted_context)
-        ):
-            raise StudyError("감상 이야기는 500자 이내로 입력해 주세요.")
-        context = submitted_context if submitted_context and submitted_context.strip() else None
         preview_values = {
             "revision": body.get("revision"),
-            "preview_fingerprint": fingerprint([draft["profile"], context]),
+            "preview_fingerprint": prepared_fingerprint(draft["profile"]),
             "preview_profile_fingerprint": fingerprint(draft["profile"]),
             "preview_presentations": public_presentations,
         }
@@ -77,7 +111,7 @@ def attempt_request(store, action, body, version, *, development, hosted_context
         previous = {**initial_state(), "consent": True, "consent_version": snapshot["consent_version"],
                     "consent_at": snapshot["consent_at"]}
     draft = clean_draft(raw, previous, action != "prepare_attempt", allow_profile_change=True,
-                        allow_context=development or hosted_context)
+                        allow_context=allow_context)
     validate_ready(draft)
     profile_fingerprint = fingerprint(draft["profile"])
     if action != "prepare_attempt" and profile_fingerprint != snapshot["profile_fingerprint"]:
@@ -93,14 +127,6 @@ def attempt_request(store, action, body, version, *, development, hosted_context
             item["explanation_label"] for item in snapshot["presentations"] if item["condition"] == "personalized"
         )}
 
-    submitted_context = body.get("context") if development or hosted_context else None
-    if submitted_context is not None and (
-        not isinstance(submitted_context, str) or len(submitted_context) > 500
-        or any(ch == "\0" or 0xD800 <= ord(ch) <= 0xDFFF for ch in submitted_context)
-    ):
-        raise StudyError("감상 이야기는 500자 이내로 입력해 주세요.")
-    context = submitted_context if submitted_context and submitted_context.strip() else None
-    input_fingerprint = fingerprint([draft["profile"], context])
     if action == "submit_attempt":
         validate_complete(draft, snapshot["presentations"])
         score = body.get("serviceIntent")
@@ -110,11 +136,13 @@ def attempt_request(store, action, body, version, *, development, hosted_context
             draft["eligibility_confirmed"] = True
         if type(body.get("revision")) is not int or body["revision"] != row["revision"]:
             raise StudyError("응답 상태가 바뀌었습니다. 현재 응답을 다시 불러와 주세요.", 409)
-        return state(operation("submit", revision=body["revision"], fingerprint=input_fingerprint,
-                               draft=draft, service_intent=score, context_text=context if hosted_context else None))
+        return state(operation("submit", revision=body["revision"], fingerprint=prepared_fingerprint(draft["profile"]),
+                               draft=draft, service_intent=score))
 
+    context = read_context(body, allow_context)
+    input_fingerprint = fingerprint([draft["profile"], context])
     if snapshot.get("fingerprint") == input_fingerprint:
-        return state(row)
+        return prepared_state(row, reset_evaluation=body.get("revision") != row["revision"])
     if snapshot and body.get("confirmChange") is not True:
         return {"confirmationRequired": True}
     if body.get("revision") != row["revision"]:
@@ -126,13 +154,12 @@ def attempt_request(store, action, body, version, *, development, hosted_context
     if snapshot:
         general = next(item for item in snapshot["presentations"] if item["condition"] == "general")
         presentations = [general if item["condition"] == "general" else item for item in presentations]
-    for item in presentations:
-        if item["condition"] == "personalized" and hosted_context and context:
-            item["context_generalized"] = generalized
-            if not generalized:
-                item.update(fallback_used=True, generation_method="fallback", generation_status="unavailable",
-                            fallback_reason="context_not_generalized", context_status="not_applied")
-    return state(operation("prepared", revision=row["revision"], token=token, snapshot={
+    if hosted_context and context and not generalized:
+        personal = next(item for item in presentations if item["condition"] == "personalized")
+        personal.update(fallback_used=True, generation_method="fallback", generation_status="unavailable",
+                        fallback_reason="context_not_generalized", context_status="not_applied")
+    saved = operation("prepared", revision=row["revision"], token=token, snapshot={
         "fingerprint": input_fingerprint, "profile_fingerprint": profile_fingerprint, "context_used": bool(context),
         "consent_version": version, "consent_at": previous["consent_at"], "presentations": presentations,
-    }))
+    })
+    return prepared_state(saved, reset_evaluation=bool(snapshot))

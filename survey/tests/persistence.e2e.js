@@ -132,14 +132,14 @@ try {
     assert.equal(participant.consent_version, version === '8' ? 'dev-4' : 'dev-3');
     assert.equal(participant.service_intent, 5);
     assert.ok([1, 2, 3, 4].includes(participant.group_id));
-    assert.equal(participant.context_text, syntheticContext);
+    assert.equal(participant.context_text, null);
     if (version === '8') {
       const personal = participant.presentations.find(item => item.condition === 'personalized');
       if (variant === 'generated') {
-        assert.equal(personal.generation_api_calls, 1);
+        assert.ok([1, 2].includes(personal.generation_api_calls));
         assert.equal(personal.generation_status, 'generated');
         assert.equal(personal.fallback_used, false);
-        assert.ok(personal.context_generalized && personal.context_generalized !== syntheticContext);
+        assert.equal(Object.hasOwn(personal, 'context_generalized'), false);
         console.log('Gemini success:', personal.context_status);
       } else {
         assert.equal(personal.generation_api_calls, 0);
@@ -148,8 +148,8 @@ try {
       }
       const exported = await read('survey_export_long', 'select=context_text,generation_api_calls,fallback_reason&condition=eq.personalized&participant_id=eq.' + participant.participant_id);
       assert.equal(exported.length, 1);
-      assert.equal(exported[0].context_text, syntheticContext);
-      assert.equal(exported[0].generation_api_calls, variant === 'generated' ? 1 : 0);
+      assert.equal(exported[0].context_text, null);
+      assert.equal(exported[0].generation_api_calls, personal.generation_api_calls);
     }
     const filter = '&participant_id=eq.' + participant.participant_id;
     assert.equal((await read('evaluations', 'select=participant_id' + filter)).length, 2);

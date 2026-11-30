@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { clientErrors } from './config';
+import { clientErrors, contextCopy, CONTEXT_SURVEY_VERSION } from './config';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const publicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -91,9 +91,10 @@ export async function request(action, values = {}) {
 }
 
 export function surveyErrorMessage(error, action) {
+  if (action === 'prepare' && error.status === 422) return contextCopy.tooLong;
   if (import.meta.env.DEV && mode === 'development') return error.message || clientErrors.connection;
   if (error.status === 409) return clientErrors.responseChanged;
-  if (__SURVEY_VERSION__ === '8' && error.status === 403 && action === 'start') {
+  if (__SURVEY_VERSION__ === CONTEXT_SURVEY_VERSION && error.status === 403 && action === 'start') {
     return '한국 내 만 18세 이상 참가자만 이 설문에 참여할 수 있습니다.';
   }
   return clientErrors.actionFailed[action] ?? clientErrors.connection;

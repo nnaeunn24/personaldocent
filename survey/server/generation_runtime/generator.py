@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from selector import (
+from .selector import (
     select_knowledge,
     validate_bundles,
 )

@@ -51,7 +51,8 @@ def survey_version():
 
 
 def consent_version():
-    return os.getenv("SURVEY_CONSENT_VERSION", "dev-3").strip()
+    default = "dev-4" if survey_version() == CONTEXT_SURVEY_VERSION else "dev-3"
+    return os.getenv("SURVEY_CONSENT_VERSION", default).strip()
 
 
 def initial_state():
@@ -131,7 +132,6 @@ def generate_adaptation(artwork, profile, context, reference, **options):
         context = generalize_context(context)
     if mode() != "development" and (not hosted_context_disclosure() or not is_generalized_context(context)):
         return {"calls": 0, "model": None, "failure": "context_not_generalized"}
-    generator_path()
     from .context_adaptation import generate
 
     return generate(NAMES[artwork], profile, context, reference, **options)
@@ -140,7 +140,6 @@ def generate_adaptation(artwork, profile, context, reference, **options):
 def hosted_context_disclosure():
     if (mode() not in ("pilot", "research") or survey_version() != CONTEXT_SURVEY_VERSION
             or os.getenv("SURVEY_CONTEXT_ADAPTATION") != "on"
-            or not os.getenv("GEMINI_API_KEY")
             or os.getenv("SURVEY_CONTEXT_APPROVED_CONSENT_VERSION") != consent_version()):
         return None
     policy = {key: os.getenv(f"SURVEY_CONTEXT_{key.upper()}", "").strip()
@@ -155,7 +154,7 @@ def context_generator():
         return None, None, None
     if os.getenv("SURVEY_CONTEXT_ADAPTATION") == "on":
         return generate_adaptation, ADAPTATION_VERSION, "context_adaptation"
-    if os.getenv("SURVEY_HYBRID") == "on":
+    if survey_version() != CONTEXT_SURVEY_VERSION and os.getenv("SURVEY_HYBRID") == "on":
         return generate_existing, HYBRID_VERSION, "hybrid"
     return None, None, None
 
@@ -228,7 +227,7 @@ def public_state(row):
             "completed": row["status"] == "completed", "mode": mode(),
             "surveyVersion": survey_version(),
             "consentVersion": consent_version(),
-            "contextEnabled": context_generator()[0] is not None,
+            "contextEnabled": survey_version() == CONTEXT_SURVEY_VERSION,
             "contextDisclosure": hosted_context_disclosure()}
 
 

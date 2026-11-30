@@ -12,6 +12,7 @@ await mkdir(directory, { recursive: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 page.setDefaultTimeout(8000);
 const url = process.env.SURVEY_TEST_URL || 'http://127.0.0.1:5173';
+const contextVersion = process.env.SURVEY_TEST_CONSENT_VERSION === 'dev-4';
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const text = value => page.getByText(value, { exact: true });
@@ -105,14 +106,15 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   const timingPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   let openCompleted = false;
+  const initialization = Promise.withResolvers();
   await timingPage.route('**/api/survey', async route => {
-    await new Promise(resolve => setTimeout(resolve, 900));
+    await initialization.promise;
     openCompleted = true;
     await route.fulfill({ json: {
       draft: { step: 'consent', consent: false, profile: {}, ratings: { A: {}, B: {} },
         timings: { A: {}, B: {} }, preferred: '', reason: '' },
       presentations: [], revision: 0, completed: false, mode: 'development',
-      surveyVersion: '7', consentVersion: 'dev-3', contextEnabled: true,
+      surveyVersion: '8', consentVersion: process.env.SURVEY_TEST_CONSENT_VERSION || 'dev-3', contextEnabled: true,
       contextDisclosure: {
         retention: '테스트 보관 안내', access: '테스트 열람 안내', provider_terms: '테스트 Google Gemini 처리 안내',
       },
@@ -121,10 +123,10 @@ try {
   await timingPage.goto(url, { waitUntil: 'domcontentloaded' });
   const startTime = performance.now();
   await timingPage.locator('.home-copy button').click();
-  await timingPage.locator('.consent-screen h1').waitFor({ timeout: 500 });
+  await timingPage.locator('.consent-screen h1').waitFor();
   const consentVisibleMs = performance.now() - startTime;
-  assert.ok(consentVisibleMs < 500, `Consent screen took ${consentVisibleMs}ms to appear.`);
   assert.equal(openCompleted, false);
+  initialization.resolve();
   await timingPage.locator('.content[aria-busy="false"]').waitFor();
   assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
   assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
@@ -136,6 +138,8 @@ try {
     await timingPage.getByRole('button', { name: '다음', exact: true }).click();
   }
   await timingPage.locator('textarea').waitFor();
+  assert.equal(await timingPage.locator('textarea').getAttribute('maxlength'), '500');
+  assert.equal(await timingPage.getByRole('button', { name: '건너뛰기' }).isEnabled(), true);
   assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
   assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
   assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
@@ -223,6 +227,10 @@ try {
   await choose();
   const preparationStartedAt = performance.now();
   await forward();
+  if (contextVersion) {
+    await page.locator('textarea').waitFor();
+    await button('건너뛰기').click();
+  }
   await page.locator('.artwork').waitFor();
   console.log(`CONTEXT skipped: preparation screen to artwork in ${Math.round(performance.now() - preparationStartedAt)}ms.`);
   assert.equal(await page.locator('textarea').count(), 0);
@@ -244,14 +252,41 @@ try {
   await fit();
   await page.screenshot({ path: `${directory}/artwork-390.png` });
   await page.goBack();
+  if (contextVersion) {
+    const input = page.locator('textarea');
+    await input.waitFor();
+    await input.fill('가'.repeat(501));
+    assert.equal((await input.inputValue()).length, 500);
+    const entered = '시험이 끝났어요!\n이제 좀 쉬고 싶어요 :)';
+    await input.fill(entered);
+    const diagnostic = page.waitForEvent('console', { predicate: message => message.text().startsWith('Survey CONTEXT') });
+    const accepted = page.waitForEvent('dialog').then(dialog => dialog.accept());
+    const preparing = page.waitForResponse(response => {
+      const values = response.request().postDataJSON();
+      return values?.action === 'prepare_attempt' && values.confirmChange && response.ok();
+    });
+    await Promise.all([accepted, forward()]);
+    const response = await (await preparing).json();
+    assert.equal(response.contextDebug.contextSubmitted, true);
+    assert.ok(!JSON.stringify(response).includes('시험이 끝났어요'));
+    const logged = await diagnostic;
+    assert.deepEqual(await logged.args()[1].jsonValue(), response.contextDebug);
+    await page.locator('.artwork').waitFor();
+    await button('이전 화면').click();
+    assert.equal(await input.inputValue(), entered);
+    await button('이전 화면').click();
+  }
   await heading(/어느 정도 깊이/).waitFor();
   await forward();
+  if (contextVersion) await forward();
   await page.locator('.artwork').waitFor();
   assert.equal(await page.locator('.art h2').textContent(), firstTitle);
   await button('이전 화면').click();
+  if (contextVersion) await button('이전 화면').click();
   await heading(/어느 정도 깊이/).waitFor();
   assert.equal(await page.locator('.choice.chosen').count(), 1);
   await page.locator('.choice').nth(1).click();
+  if (contextVersion) await forward();
   const declined = page.waitForEvent('dialog').then(async dialog => {
     assert.match(dialog.message(), /평가와 최종 비교 응답이 초기화/);
     await dialog.dismiss();
@@ -289,7 +324,9 @@ try {
   await forward();
   const preview = await revealResponse;
   const revealed = await preview.json();
-  assert.equal(revealed.surveyVersion, '7');
+  assert.equal(revealed.surveyVersion, contextVersion ? '8' : '7');
+  assert.equal(Object.hasOwn(preview.request().postDataJSON(), 'context'), false);
+  assert.ok(preview.request().postDataJSON().preparationFingerprint);
   assert.equal(preview.request().postDataJSON().draft.ratings.B.PP1, 1);
   assert.equal(preview.request().postDataJSON().draft.reason, '');
   await heading('서비스 이용의도').waitFor();
@@ -309,7 +346,9 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   let interruptions = 3;
   await page.route('**/api/survey', async route => {
-    if (route.request().postDataJSON().action === 'submit_attempt' && interruptions > 0) {
+    const values = route.request().postDataJSON();
+    if (values.action === 'submit_attempt') assert.equal(Object.hasOwn(values, 'context'), false);
+    if (values.action === 'submit_attempt' && interruptions > 0) {
       interruptions--;
       await route.fulfill({ status: 503, json: { error: '테스트 저장 실패' } });
     } else await route.continue();
