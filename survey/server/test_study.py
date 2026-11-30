@@ -190,41 +190,41 @@ class SurveyTests(unittest.TestCase):
                           "profile": {}, "ratings": {"A": {}, "B": {}}, "timings": {"A": {}, "B": {}}},
             }
             store = hosted.return_value
+            store.owner = "test-owner"
+            store.key = "test-server-key"
+            attempt_id = "aba1c04d-19ec-4b05-a578-45b26bc5f062"
+            row["attempt_id"] = attempt_id
 
             def operation(action, **payload):
-                if action == "get":
-                    return row
-                if action == "claim_prepare":
-                    return {"claimed": True}
-                if action == "prepare":
-                    return {**row, **payload, "revision": 3}
-                return {**row, **payload, "revision": row["revision"] + 1}
+                return LocalStore.update_attempt(row, action.removeprefix("attempt_"), payload)
 
             store.operation.side_effect = operation
-            requested = {"action": "prepare", "revision": 2, "context": context,
+            requested = {"action": "prepare_attempt", "attemptId": attempt_id,
+                         "revision": 2, "context": context, "consent": True, "consentVersion": "dev-3",
                          "draft": {**row["draft"], "profile": self.profile}}
             with patch.dict(os.environ, {"SURVEY_CONTEXT_PROVIDER_TERMS": ""}):
                 with self.assertRaises(StudyError) as disabled:
                     handle(requested, "Bearer test")
                 self.assertEqual(disabled.exception.status, 503)
                 hosted.assert_not_called()
-            skipped = handle({**requested, "context": ""}, "Bearer test")
-            self.assertFalse(skipped["contextUsed"])
-            self.assertIsNone(store.operation.call_args.kwargs["context_text"])
-            generate.assert_not_called()
             result = handle(requested, "Bearer test")
             self.assertTrue(result["contextUsed"])
             self.assertNotIn(context, str(result))
-            prepared = store.operation.call_args.kwargs
-            self.assertEqual(prepared["context_text"], context)
-            personal = next(item for item in prepared["presentations"] if item["condition"] == "personalized")
-            self.assertEqual(personal["docent_version"], "2.0.0")
+            self.assertNotIn(context, str(row))
+            generate.assert_not_called()
+            snapshot = row["attempt_snapshot"]
+            personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
             self.assertTrue(personal["fallback_used"])
-            self.assertEqual(personal["fallback_reason"], "quota")
-            self.assertEqual(personal["generation_api_calls"], 1)
-            row.update(prepared)
-            handle(requested, "Bearer test")
+            self.assertEqual(personal["fallback_reason"], "context_not_generalized")
+            self.assertEqual(personal["generation_api_calls"], 0)
+            safe = {**requested, "context": "색의 대비를 보고 싶어요.", "revision": row["revision"],
+                    "confirmChange": True}
+            handle(safe, "Bearer test")
+            handle(safe, "Bearer test")
             generate.assert_called_once()
+            self.assertNotEqual(generate.call_args.args[2], safe["context"])
+            personal = next(item for item in row["attempt_snapshot"]["presentations"] if item["condition"] == "personalized")
+            self.assertEqual(personal["fallback_reason"], "quota")
 
     def test_replaying_a_lost_save_acknowledgement_does_not_advance_revision(self):
         opened = handle({"action": "start", "session": self.owner}, "")

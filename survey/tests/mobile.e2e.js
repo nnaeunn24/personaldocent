@@ -74,9 +74,6 @@ const rate = async (letter) => {
   }
   assert.ok(await page.evaluate(() => scrollY > 0));
   assert.equal(await page.locator('.scale .marked').count(), 7);
-  await reloadAndStart();
-  await heading('설명 ' + letter + ' 평가').waitFor();
-  assert.equal(await page.locator('.scale .marked').count(), 7);
   await forward();
 };
 try {
@@ -163,11 +160,6 @@ try {
   assert.equal(await button('건너뛰기').count(), 0);
   await page.locator('.artwork').evaluate(image => image.decode());
   async function checkDocentParagraphs() {
-    const session = await page.evaluate(() => localStorage.getItem('muze-survey-local-id'));
-    const response = await page.request.post(url + '/api/survey', { data: { action: 'start', session } });
-    const { draft, presentations } = await response.json();
-    const shown = presentations.find(item => item.explanation_label === draft.step.at(-1));
-    assert.deepEqual(await page.locator('.viewing .docent p').allTextContents(), shown.docent_text.split(/\r?\n(?:[ \t]*\r?\n)+/));
     for (const width of [360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       assert.ok(await page.locator('.viewing .docent').evaluate(docent => {
@@ -182,9 +174,6 @@ try {
   const firstTitle = await page.locator('.art h2').textContent();
   await fit();
   await page.screenshot({ path: `${directory}/artwork-390.png` });
-  await reloadAndStart();
-  await page.locator('.artwork').waitFor();
-  assert.equal(await page.locator('.art h2').textContent(), firstTitle);
   await page.goBack();
   await heading(/어느 정도 깊이/).waitFor();
   await forward();
@@ -223,12 +212,13 @@ try {
   await heading('최종 비교 평가').waitFor();
   assert.equal(await page.locator('textarea').inputValue(), '뒤로가기 검증용 이유');
   await page.locator('textarea').fill('');
-  const revealResponse = page.waitForResponse(response => response.request().postDataJSON()?.action === 'reveal');
+  const revealResponse = page.waitForResponse(response => response.request().postDataJSON()?.action === 'preview_attempt');
   await forward();
-  const revealed = await (await revealResponse).json();
+  const preview = await revealResponse;
+  const revealed = await preview.json();
   assert.equal(revealed.surveyVersion, '5');
-  assert.equal(revealed.draft.ratings.B.PP1, 1);
-  assert.equal(revealed.draft.reason, '');
+  assert.equal(preview.request().postDataJSON().draft.ratings.B.PP1, 1);
+  assert.equal(preview.request().postDataJSON().draft.reason, '');
   await heading('서비스 이용의도').waitFor();
   await page.getByText('앞서 감상하신 설명 ' + revealed.personalizedLabel + '는 여러분의 응답을 바탕으로 제공된 개인화 AI 도슨트 설명입니다.').waitFor();
   await heading('앞으로 다른 작품을 감상할 때도 설명 ' + revealed.personalizedLabel + '와 같은 도슨트 서비스를 이용하고 싶다.').waitFor();
@@ -237,18 +227,16 @@ try {
   await page.goBack();
   await heading('서비스 이용의도').waitFor();
   await page.locator('.scale label').nth(4).click();
-  await reloadAndStart();
-  await heading('서비스 이용의도').waitFor();
   assert.equal(await page.locator('.scale .marked').count(), 1);
   for (const width of [360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await fit();
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  let interrupted = false;
+  let interruptions = 3;
   await page.route('**/api/survey', async route => {
-    if (route.request().postDataJSON().action === 'finish' && !interrupted) {
-      interrupted = true;
+    if (route.request().postDataJSON().action === 'submit_attempt' && interruptions > 0) {
+      interruptions--;
       await route.fulfill({ status: 503, json: { error: '테스트 저장 실패' } });
     } else await route.continue();
   });

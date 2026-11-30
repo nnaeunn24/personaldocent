@@ -9,6 +9,8 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
+from datetime import datetime, timezone
+
 from .study import ROOT, StudyError, initial_state, mode, next_block, now, survey_version
 
 
@@ -45,8 +47,10 @@ class HostedStore:
         self.owner = user["id"]
 
     def operation(self, action, **payload):
+        rpc = "survey_attempt" if action.startswith("attempt_") else "survey_session"
+        action = action.removeprefix("attempt_")
         try:
-            return request_json(self.url + "/rest/v1/rpc/survey_session", self.key, body={
+            return request_json(self.url + "/rest/v1/rpc/" + rpc, self.key, body={
                 "p_owner": self.owner, "p_version": survey_version(),
                 "p_mode": mode(), "p_action": action, "p_payload": payload,
             })
@@ -72,14 +76,18 @@ class LocalStore:
             saved = db.execute("SELECT value FROM sessions WHERE owner=?", (self.owner,)).fetchone()
             row = json.loads(saved[0]) if saved else None
             if row is None:
-                if action != "start":
+                if action not in ("start", "attempt_open"):
                     raise StudyError("설문 세션을 먼저 시작해 주세요.", 404)
                 block = db.execute("SELECT remaining FROM versioned_allocation WHERE version=?", (self.version,)).fetchone()
                 remaining = (json.loads(block[0]) if block else []) or next_block()
                 row = {"group_id": remaining.pop(), "revision": 0, "draft": initial_state(),
                        "presentations": [], "status": "in_progress", "started_at": now()}
                 db.execute("INSERT OR REPLACE INTO versioned_allocation VALUES (?, ?)", (self.version, json.dumps(remaining)))
-            elif action in ("save", "prepare", "reveal", "finish"):
+            if action.startswith("attempt_"):
+                result = self.update_attempt(row, action.removeprefix("attempt_"), payload)
+                db.execute("INSERT OR REPLACE INTO sessions VALUES (?, ?)", (self.owner, json.dumps(row)))
+                return result
+            if action in ("save", "prepare", "reveal", "finish"):
                 if row["status"] == "completed":
                     return row
                 locked = bool(row.get("evaluation_locked_at"))
@@ -99,3 +107,33 @@ class LocalStore:
                     row["completed_at"] = now()
             db.execute("INSERT OR REPLACE INTO sessions VALUES (?, ?)", (self.owner, json.dumps(row)))
             return row
+
+    @staticmethod
+    def update_attempt(row, action, payload):
+        if action == "open":
+            if row["status"] != "completed" and row.get("attempt_id") != payload["attempt_id"]:
+                row.update(attempt_id=payload["attempt_id"], attempt_snapshot=None, prepare_token=None)
+            return row
+        if row.get("attempt_id") != payload["attempt_id"]:
+            return {"conflict": True}
+        if action == "get" or row["status"] == "completed":
+            return row
+        if row["revision"] != payload["revision"]:
+            return {"conflict": True}
+        if action == "claim":
+            now_at = datetime.now(timezone.utc).timestamp()
+            if row.get("prepare_token") and now_at - row["prepare_started"] < 75:
+                return {"conflict": True}
+            row.update(prepare_token=payload["token"], prepare_started=now_at)
+            return {"claimed": True}
+        if action == "prepared" and row.get("prepare_token") == payload["token"]:
+            row.update(attempt_snapshot=payload["snapshot"], revision=row["revision"] + 1, prepare_token=None)
+            return row
+        snapshot = row.get("attempt_snapshot")
+        if action == "submit" and snapshot and snapshot["fingerprint"] == payload["fingerprint"]:
+            row.update(draft=payload["draft"], presentations=snapshot["presentations"],
+                       context_used=snapshot["context_used"], context_text=payload.get("context_text"),
+                       evaluation_locked_at=now(), completed_at=now(), status="completed",
+                       revision=row["revision"] + 2, service_intent=payload["service_intent"], attempt_snapshot=None)
+            return row
+        return {"conflict": True}

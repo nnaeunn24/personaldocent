@@ -65,3 +65,11 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 승인 후 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=6`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 승인된 동의문 버전을 넣고, `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`에는 참가자에게 보여줄 확정 문구를 각각 넣는다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 6 시작 요청은 차단된다.
 
 같은 주소에서 버전을 전환할 경우 새 빌드를 배포한다. 공개 전 가상 CONTEXT로 미입력 시 호출 0회, 정상 생성, 제한 또는 실패 시 동일 프로필 V2.0 대체, 원문과 메타데이터 저장을 확인한다. 본조사 분석 시 버전 6만 선택하고 파일럿은 계속 `study_mode`로 제외한다.
+
+## 8. 최종 제출 일괄 저장
+
+010까지 적용된 프로젝트의 Supabase SQL Editor에서 [011_atomic_submission.sql](supabase/011_atomic_submission.sql) 전체를 한 번 실행한 뒤 새 프론트엔드와 Python API를 같은 배포로 올린다. 011은 기존 테이블에 현재 시도 식별자와 비공개 설명 스냅샷을 추가하고 서버 전용 RPC를 생성한다. 기존 완료 응답과 추출 뷰는 유지한다. 환경변수를 추가할 필요가 없다.
+
+재접속하면 홈에서 새 시도를 시작한다. 이용 가능한 익명 계정과 미완료 참가자의 그룹은 재사용하며, 이전 시도의 브라우저 입력은 복구하지 않는다. 같은 문서에서 뒤로 가거나 제출 실패 후 다시 시도할 때는 메모리의 입력이 유지된다. 최종 제출 전에는 배정, 제공 설명과 동의 검증 시각 등 필요한 정보만 서버에 기록한다. 버전 6에서도 원문은 최종 제출에서만 기록하고, 외부 호출은 서버에 등록된 일반 표현으로 정확하게 매핑된 경우에만 수행한다.
+
+배포 직후 기존 공개 URL을 모바일로 열어 동의 및 중간 단계에서 저장 요청이 발생하지 않는지 확인한다. 가상 응답을 최종 제출한 뒤 V5 파일럿 참가자 1행, A/B 평가 2행, 최종 비교 1행을 Supabase에서 확인한다.

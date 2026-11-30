@@ -11,7 +11,6 @@ import './style.css';
 const surveySteps = ['consent','why','what','how','viewA','rateA','viewB','rateB','final'];
 const contextSteps = [...surveySteps.slice(0, 4), 'context', ...surveySteps.slice(4)];
 const consentVersion = __SURVEY_VERSION__ === '6' ? consent.contextVersion : consent.version;
-const localKey = id => `muze-survey-draft:${id}`;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function Button({ children, outline, ...props }) {
@@ -157,147 +156,44 @@ function App() {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [conflict, setConflict] = useState(false);
-  const [saveError, setSaveError] = useState('');
   const [preparing, setPreparing] = useState(false);
   const heading = useRef(null);
   const requestLock = useRef(false);
-  const server = useRef(null);
   const local = useRef(null);
-  const writer = useRef(null);
+  const attemptId = useRef(null);
+  const preparationShown = useRef(false);
   const preparationBack = useRef(null);
   const skipPreparationDelay = useRef(null);
 
-  function cache() {
-    if (!server.current || server.current.completed) return;
-    try {
-      localStorage.setItem(localKey(server.current.id), JSON.stringify(local.current));
-    } catch {
-      // Keep the active draft and queue usable even if browser storage is unavailable.
-    }
-  }
-
   function showDraft(next) {
-    local.current.draft = next;
+    local.current = next;
     setDraft(next);
-    cache();
   }
 
-  function adopt({ data, id }, restore = false) {
-    let cached = local.current;
-    if (restore) {
-      try { cached = JSON.parse(localStorage.getItem(localKey(id))); }
-      catch { cached = null; }
-    }
-    const matches = cached?.mode === data.mode && cached.surveyVersion === data.surveyVersion;
-    const canResume = restore && matches && data.draft.consent && !data.personalizedLabel && !data.completed;
-    const resumable = canResume &&
-      (cached.revision === data.revision || cached.inFlight?.revision + 1 === data.revision);
-    const stale = canResume && !resumable &&
-      Boolean(cached.inFlight || cached.pending);
-    const preserve = resumable || stale;
-    server.current = { ...data, id };
-    local.current = {
-      mode: data.mode, surveyVersion: data.surveyVersion,
-      revision: preserve ? cached.revision : data.revision,
-      draft: preserve ? cached.draft : data.draft,
-      pending: preserve ? cached.pending ?? null : null,
-      inFlight: preserve ? cached.inFlight ?? null : null,
-      pendingProfile: preserve ? cached.pendingProfile ?? null : null,
-      preparationShown: matches && cached.preparationShown,
-      serviceIntent: data.personalizedLabel && matches ? cached.serviceIntent ?? null : null,
-    };
-    setCurrent(server.current);
-    setDraft(local.current.draft);
-    setPendingProfile(local.current.pendingProfile);
-    setServiceIntent(local.current.serviceIntent);
-    if (stale) setSaveError(clientErrors.draftConflict);
-    try {
-      if (data.completed) localStorage.removeItem(localKey(id));
-    } catch { /* Continue with the active session. */ }
-    cache();
-    return resumable;
-  }
-
-  function drain() {
-    if (writer.current) return writer.current;
-    writer.current = (async () => {
-      const record = local.current;
-      while (record?.pending || record?.inFlight) {
-        if (!record.inFlight) {
-          record.inFlight = { revision: record.revision, draft: record.pending };
-          record.pending = null;
-          cache();
-        }
-        let response;
-        for (const retryDelay of [0, 350, 1000]) {
-          if (retryDelay) await delay(retryDelay);
-          try {
-            response = await request('save', record.inFlight);
-            break;
-          } catch (failure) {
-            const retryable = !failure.status || failure.status === 429 || failure.status >= 500 ||
-              (failure.status === 409 && retryDelay === 0);
-            if (!retryable || retryDelay === 1000) throw failure;
-          }
-        }
-        const { data, id } = response;
-        if (id !== server.current.id || data.completed || data.personalizedLabel ||
-            data.revision !== record.inFlight.revision + 1) {
-          throw Object.assign(new Error(clientErrors.draftConflict), { status: 409 });
-        }
-        record.revision = data.revision;
-        record.inFlight = null;
-        server.current = { ...server.current, revision: data.revision };
-        cache();
-      }
-      setSaveError('');
-    })().catch(failure => {
-      setSaveError(failure.status === 409 ? clientErrors.draftConflict : clientErrors.draftPending);
-      throw failure;
-    }).finally(() => { writer.current = null; });
-    return writer.current;
-  }
-
-  const saveInBackground = () => { drain().catch(() => {}); };
-
-  function queueDraft(next) {
-    local.current.pending = next;
-    showDraft(next);
-    saveInBackground();
-  }
-
-  async function perform(action, values = {}, restore = false, transition = false) {
+  async function perform(action, values = {}, transition = false) {
     if (requestLock.current) return;
     requestLock.current = true;
     setBusy(true);
     setError('');
-    setConflict(false);
     const startedAt = performance.now();
     if (transition) {
-      local.current.preparationShown = true;
-      cache();
+      preparationShown.current = true;
       setPreparing(true);
     }
     try {
-      if (action !== 'start') {
-        await drain();
-        values = { ...values, revision: server.current.revision };
-      } else if (!restore) {
-        // A manual reload replaces the cached draft only after the server responds.
-        await writer.current?.catch(() => {});
-      }
-      if (action === 'start') values = { ...values, consentVersion };
-      let response = await request(action, values);
-      if (action === 'start' && restore && response.data.completed) {
-        const completedId = response.id;
+      attemptId.current ??= crypto.randomUUID();
+      const params = { ...values, attemptId: attemptId.current, consentVersion, revision: current?.revision };
+      let response = await request(action, params);
+      if (action === 'open_attempt' && response.data.completed) {
         await newSession();
-        response = await request('start', values);
-        if (response.id === completedId || response.data.completed) throw new Error(clientErrors.connection);
+        response = await request(action, params);
+        if (response.data.completed) throw new Error(clientErrors.connection);
       }
+      let changed = false;
       if (response.data.confirmationRequired) {
         if (!window.confirm(contextCopy.confirmChange)) return;
-        response = await request(action, { ...values, confirmChange: true });
+        response = await request(action, { ...params, confirmChange: true });
+        changed = true;
       }
       if (transition && !preparationBack.current) {
         await new Promise(resolve => {
@@ -305,21 +201,34 @@ function App() {
           skipPreparationDelay.current = () => { clearTimeout(timer); resolve(); };
         });
       }
-      const resumePending = adopt(response, restore);
-      if (action === 'start') {
-        setAgreed(false);
+      setCurrent(response.data);
+      if (action === 'open_attempt') {
+        showDraft(response.data.draft);
         setOnHome(false);
+        setAgreed(false);
       }
-      if (action === 'consent') setAgreed(false);
-      if (action === 'prepare') {
+      if (action === 'prepare_attempt') {
+        const next = { ...local.current, profile: values.draft.profile, step: preparationBack.current || 'viewA' };
+        if (changed) {
+          next.ratings = { ...next.ratings };
+          next.timings = { ...next.timings };
+          for (const item of response.data.presentations) {
+            if (current.presentations.find(previous => previous.explanation_label === item.explanation_label)?.docent_text !== item.docent_text) {
+              next.ratings[item.explanation_label] = {};
+              next.timings[item.explanation_label] = {};
+            }
+          }
+          Object.assign(next, { preferred: '', reason: '' });
+        }
+        showDraft(next);
+        setPendingProfile(null);
         setContext(values.context);
-        if (preparationBack.current) queueDraft({ ...local.current.draft, step: preparationBack.current });
+        preparedContext.current = values.context;
       }
-      if (resumePending && (local.current.pending || local.current.inFlight)) saveInBackground();
-      if (action === 'start' && !restore) setSaveError('');
     } catch (failure) {
-      setError(surveyErrorMessage(failure, action));
-      setConflict(failure.status === 409);
+      const errorAction = { open_attempt: 'start', prepare_attempt: 'prepare',
+        preview_attempt: 'reveal', submit_attempt: 'finish' }[action];
+      setError(surveyErrorMessage(failure, errorAction));
     } finally {
       skipPreparationDelay.current = null;
       preparationBack.current = null;
@@ -329,27 +238,19 @@ function App() {
     }
   }
 
+  const preparedContext = useRef(null);
   const hasContext = current?.contextEnabled;
-  const draftStep = draft?.step === 'context' && !hasContext ? 'how' : draft?.step;
-  const step = current?.completed ? 'done' : current?.personalizedLabel ? 'intent' : onHome ? null : draftStep;
+  const step = current?.completed ? 'done' : current?.personalizedLabel ? 'intent' : onHome ? null : draft?.step;
   const steps = hasContext ? contextSteps : surveySteps;
   useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [step, preparing]);
   useEffect(() => {
-    const retry = () => {
-      if (requestLock.current) return;
-      if (local.current?.inFlight || local.current?.pending) saveInBackground();
-    };
-    window.addEventListener('online', retry);
-    return () => window.removeEventListener('online', retry);
-  }, []);
-  useEffect(() => {
     if (!step?.startsWith('view') && !step?.startsWith('rate')) return;
     const letter = step.at(-1);
     const key = step.startsWith('view') ? 'view_started' : 'rating_started';
-    const previous = local.current.draft;
+    const previous = local.current;
     if (!previous.timings[letter][key]) showDraft({
       ...previous, timings: { ...previous.timings, [letter]: { ...previous.timings[letter], [key]: Date.now() } },
     });
@@ -357,21 +258,20 @@ function App() {
 
   const set = (key, value) => {
     setError('');
-    showDraft({ ...local.current.draft, [key]: value });
+    showDraft({ ...local.current, [key]: value });
   };
   function move(destination, changes = {}) {
-    if (requestLock.current || local.current.draft.step !== draft.step) return;
+    if (requestLock.current || local.current.step !== draft.step) return;
     setError('');
-    queueDraft({ ...local.current.draft, ...changes, step: destination });
+    showDraft({ ...local.current, ...changes, step: destination });
   }
   function withTiming(letter, key) {
     return { timings: { ...draft.timings, [letter]: { ...draft.timings[letter], [key]: Date.now() } } };
   }
   function prepare(value) {
-    const record = local.current;
-    perform('prepare', { draft: { ...record.draft, profile: record.pendingProfile ?? record.draft.profile },
-      context: value }, false,
-    !current.presentations.length && !record.preparationShown);
+    perform('prepare_attempt', { consent: local.current.consent,
+      draft: { ...local.current, profile: pendingProfile ?? local.current.profile }, context: value },
+    !current.presentations.length && !preparationShown.current);
   }
 
   function back() {
@@ -405,8 +305,8 @@ function App() {
       setAgreed(false);
       setOnHome(false);
     }
-    else perform('start', {}, true);
-  }} busy={busy} error={error || saveError} />;
+    else perform('open_attempt');
+  }} busy={busy} error={error} />;
   if (preparing) return <Preparation back={leavePreparation} />;
   if (step === 'done') return <main className="screen finished">
     <DevelopmentReset mode={current.mode} busy={busy} />
@@ -436,7 +336,7 @@ function App() {
   const title = text => <h1 className="question-title" ref={heading} tabIndex="-1">{text}</h1>;
   const next = (handler, disabled = false, text = buttons.next) => <Button
     onClick={event => { if (event.detail <= 1) handler(); }} disabled={busy || disabled}>
-    {busy ? buttons.saving : text}
+    {busy && isIntent ? buttons.saving : text}
   </Button>;
 
   if (step === 'consent') {
@@ -463,19 +363,14 @@ function App() {
         <span>{consent.agreement}</span><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
         <img alt="" width="17" height="17" src={agreed ? '/assets/radio-selected.svg' : '/assets/radio.svg'} />
       </label></>;
-    footer = next(() => perform('consent', { consent: agreed, consentVersion }),
+    footer = next(() => move('why', { consent: true }),
       !agreed || !configured, consent.continueLabel);
   } else if (profileQuestion) {
     const [key, text, options] = profileQuestion;
     contents = <>{title(text)}<p className="hint">{profileHint}</p>
       <Choices name={key} groupLabel={text} options={options} value={chosenProfile[key]} change={value => {
-        const record = local.current;
-        const selection = { ...(record.pendingProfile ?? record.draft.profile), [key]: value };
-        if (prepared) {
-          record.pendingProfile = selection;
-          setPendingProfile(selection);
-          cache();
-        }
+        const selection = { ...(pendingProfile ?? local.current.profile), [key]: value };
+        if (prepared) setPendingProfile(selection);
         else set('profile', selection);
       }} /></>;
     footer = next(() => key === 'how' && !hasContext ? prepare('') : move(steps[index + 1]), !chosenProfile[key]);
@@ -512,12 +407,10 @@ function App() {
         <Scale name="INT1" groupLabel={question} value={serviceIntent}
           change={value => {
             setError('');
-            local.current.serviceIntent = value;
             setServiceIntent(value);
-            cache();
           }} />
       </Question></>;
-    footer = next(() => perform('finish', { serviceIntent: local.current.serviceIntent }), !serviceIntent, buttons.submit);
+    footer = next(() => perform('submit_attempt', { draft: local.current, context: preparedContext.current, serviceIntent }), !serviceIntent, buttons.submit);
   } else {
     const whyText = draft.preferred === 'similar' ? finalCopy.similarReason : finalCopy.preferenceReason;
     headerTitle = finalCopy.title;
@@ -528,7 +421,7 @@ function App() {
       <Question text={<label htmlFor="preference-reason">{whyText} <span className="optional">{finalCopy.optional}</span></label>}>
         <textarea id="preference-reason" placeholder={finalCopy.placeholder} value={draft.reason} maxLength="2000" onChange={event => set('reason', event.target.value)} />
       </Question></>;
-    footer = next(() => perform('reveal', { draft: local.current.draft }), !draft.preferred);
+    footer = next(() => perform('preview_attempt', { draft: local.current }), !draft.preferred);
   }
 
   return <main className={isView ? 'screen viewing' : profileQuestion ? 'screen personalization'
@@ -540,11 +433,7 @@ function App() {
       {headerTitle && <DevelopmentReset mode={current.mode} busy={busy} />}
     </header>
     <div className="content" aria-busy={busy} inert={busy}>{contents}
-      {(error || saveError) && <p role="alert" className="error">{error || saveError}</p>}
-      {saveError === clientErrors.draftPending && <Button outline onClick={saveInBackground}>{clientErrors.retrySave}</Button>}
-      {(conflict || saveError === clientErrors.draftConflict) && <Button outline onClick={() => {
-        if (!saveError || window.confirm(clientErrors.discardDraft)) perform('start');
-      }}>{buttons.restore}</Button>}
+      {error && <p role="alert" className="error">{error}</p>}
     </div>
     <footer className="bottom">{!isIntent && !isView && !['consent', 'why'].includes(step) && <Button outline onClick={back} disabled={busy}>{buttons.previous}</Button>}{footer}</footer>
   </main>;

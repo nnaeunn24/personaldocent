@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from .attempts import attempt_request
 from .storage import HostedStore, LocalStore
 from .study import (
     CONTEXT_SURVEY_VERSION, CURRENT_SURVEY_VERSION, SESSION_ID, StudyError, clean_draft,
@@ -17,7 +18,8 @@ from .study import (
 
 def handle(body, authorization):
     action = body.get("action")
-    if action not in ("start", "consent", "save", "prepare", "reveal", "finish"):
+    attempt = action in ("open_attempt", "prepare_attempt", "preview_attempt", "submit_attempt")
+    if not attempt and action not in ("start", "consent", "save", "prepare", "reveal", "finish"):
         raise StudyError("요청을 확인해 주세요.")
     current_mode = mode()
     if body.get("mode", current_mode) != current_mode or (current_mode == "development" and authorization):
@@ -26,7 +28,7 @@ def handle(body, authorization):
         raise StudyError("설문 버전 설정을 확인해 주세요.", 503)
     version = consent_version()
     if (not version or (current_mode == "research" and version.lower().startswith("dev"))
-            or (action in ("start", "consent") and body.get("consentVersion", version) != version)):
+            or (action in ("start", "consent", "open_attempt") and body.get("consentVersion", version) != version)):
         raise StudyError("연구 참여 안내 버전 설정을 확인해 주세요.", 503)
     development = current_mode == "development" and not os.getenv("VERCEL")
     hosted_context = bool(hosted_context_disclosure())
@@ -42,6 +44,10 @@ def handle(body, authorization):
         store = HostedStore(authorization)
     else:
         raise StudyError("설문 저장소를 설정해 주세요.", 503)
+    if attempt:
+        return attempt_request(store, action, body, version, development=development, hosted_context=hosted_context)
+    if hosted_context:
+        raise StudyError("설문 화면을 새로고침해 주세요.", 409)
     if action == "start":
         return public_state(store.operation("start", draft=initial_state()))
     row = store.operation("get")
@@ -49,6 +55,8 @@ def handle(body, authorization):
         raise StudyError("설문 세션을 먼저 시작해 주세요.", 404)
     if row["status"] == "completed":
         return public_state(row)
+    if row.get("attempt_id"):
+        raise StudyError("설문 화면을 새로고침해 주세요.", 409)
     if action == "consent":
         if body.get("consent") is not True or body.get("consentVersion") != version:
             raise StudyError("연구 참여 동의를 확인해 주세요.")
