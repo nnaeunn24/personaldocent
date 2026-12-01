@@ -349,9 +349,14 @@ function App() {
   if (step === 'consent') {
     contents = <>{title(consent.title)}
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
-      {hasContext && consent.contextProcessing.map(text => <p key={text}>{text}</p>)}
-      {hasContext && disclosure && [disclosure.retention, disclosure.access, disclosure.provider_terms]
-        .map((text, index) => <p key={index}>{text}</p>)}
+      {hasContext && disclosure && <section className="context-processing" aria-labelledby="context-processing-title">
+        <h2 id="context-processing-title">{consent.contextProcessingTitle}</h2>
+        {consent.contextProcessing.map(text => <p key={text}>{text}</p>)}
+        <div className="context-disclosure">
+          {[disclosure.retention, disclosure.access, disclosure.provider_terms]
+            .map((text, index) => <p key={index}>{text}</p>)}
+        </div>
+      </section>}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
       {canResetDevelopmentSession(current?.mode) &&
         <p className="notice">{consent.developmentNotice}{hasContext && consent.developmentContextSuffix}</p>}

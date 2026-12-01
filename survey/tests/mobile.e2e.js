@@ -7,7 +7,7 @@ const browser = await chromium.launch({
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined),
   headless: true,
 });
-const directory = '.local/screens';
+const directory = process.env.SURVEY_TEST_SCREENSHOTS || '.local/screens';
 await mkdir(directory, { recursive: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 page.setDefaultTimeout(8000);
@@ -77,8 +77,13 @@ const fit = async () => {
 const rate = async (letter) => {
   await heading('설명 ' + letter + ' 평가').waitFor();
   assert.equal(await page.evaluate(() => scrollY), 0);
+  assert.equal(await page.locator('.screen-title').evaluate(el => getComputedStyle(el).fontSize), '14px');
+  assert.equal(await page.locator('.screen-title').evaluate(el => getComputedStyle(el).fontWeight), '400');
   assert.equal(await page.locator('.question').count(), 6);
   await heading('이 도슨트 설명은 작품을 이해하고 감상하는 데 도움이 되었다.').waitFor();
+  assert.equal(await page.locator('.question-title').first().evaluate(el => getComputedStyle(el).fontSize), '18px');
+  assert.equal(await page.locator('.question-title').first().evaluate(el => getComputedStyle(el).fontWeight), '600');
+  assert.equal(await page.locator('.scale label').first().evaluate(el => getComputedStyle(el).fontWeight), '400');
   assert.equal(await button('다음').isDisabled(), true);
   await checkHeader();
   await checkScaleWidths();
@@ -131,6 +136,16 @@ try {
   assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 1);
   assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 1);
   assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 1);
+  assert.equal(await timingPage.getByRole('heading', { name: '감상 맥락 및 Gemini 데이터 처리 안내' }).count(), 1);
+  assert.equal(await timingPage.locator('.context-processing .context-disclosure p').count(), 3);
+  assert.equal(await timingPage.locator('.consent-screen .content > p').nth(0).textContent(),
+    '안녕하세요.\n성균관대학교 캡스톤설계프로젝트 팀 Untitled입니다.');
+  assert.equal(await timingPage.locator('.consent-screen .content > p').nth(1).textContent(),
+    '본 설문은 도슨트 설명과 작품 감상 경험에 관한 조사이며, 소요 시간은 약 5~7분입니다.');
+  assert.equal(await timingPage.locator('.consent-screen .content > p').nth(2).textContent(),
+    '수집된 응답은 프로젝트 연구 및 서비스 평가 목적으로 활용되며,\n연구팀만 열람하고 프로젝트 종료 후 3개월 이내에 파기합니다.\n설문 참여는 자발적이며 언제든 중단할 수 있습니다.');
+  assert.equal(await timingPage.locator('.consent-screen .content > p').nth(3).textContent(),
+    '진솔하게 답변해 주시면 감사하겠습니다.');
   await timingPage.locator('.agreement').click();
   await timingPage.getByRole('button', { name: '동의하고 계속하기' }).click();
   for (let index = 0; index < 3; index++) {
@@ -147,6 +162,8 @@ try {
   await timingPage.close();
   console.log(`Consent screen displayed in ${Math.round(consentVisibleMs)}ms while initialization was pending.`);
   await text('müze.').waitFor();
+  assert.equal(await page.locator('.home-copy h1').evaluate(el => getComputedStyle(el).fontSize), '22px');
+  assert.equal(await page.locator('.home-copy h1').evaluate(el => getComputedStyle(el).fontWeight), '500');
   await page.screenshot({ path: `${directory}/home-390.png` });
   const track = page.locator('.poster-track');
   await track.focus();
@@ -196,6 +213,7 @@ try {
         gap: getComputedStyle(content).rowGap,
         top: getComputedStyle(content).paddingTop,
         title: getComputedStyle(title).fontSize,
+        titleWeight: getComputedStyle(title).fontWeight,
         titleGap: gapBefore(title.nextElementSibling),
         copyGap: gapBefore(paragraphs[1]),
         agreementGap: gapBefore(agreement),
@@ -204,7 +222,7 @@ try {
       };
     });
     assert.deepEqual(consentLayout, {
-      gap: '13px', top: '28px', title: '23px', titleGap: 10, copyGap: 13, agreementGap: 20,
+      gap: '13px', top: '28px', title: '21px', titleWeight: '600', titleGap: 10, copyGap: 13, agreementGap: 20,
       padding: ['20px', '19px', '20px', '19px'], centered: true,
     });
   }
@@ -212,6 +230,9 @@ try {
   await page.locator('.agreement').click();
   await button('동의하고 계속하기').click();
   await heading(/어떤 경험을 하고 싶나요/).waitFor();
+  assert.equal(await page.locator('.question-title').evaluate(el => getComputedStyle(el).fontSize), '18px');
+  assert.equal(await page.locator('.question-title').evaluate(el => getComputedStyle(el).fontWeight), '600');
+  assert.equal(await page.locator('.choice span').first().evaluate(el => getComputedStyle(el).fontWeight), '400');
   await checkHeader();
   await fit();
   await checkChoiceWidths();
@@ -249,6 +270,7 @@ try {
   }
   await checkDocentParagraphs();
   const firstTitle = await page.locator('.art h2').textContent();
+  assert.equal(await page.locator('.docent').evaluate(el => getComputedStyle(el).fontSize), '16px');
   await fit();
   await page.screenshot({ path: `${directory}/artwork-390.png` });
   await page.goBack();
