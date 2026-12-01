@@ -1,0 +1,17 @@
+@'
+survey/.local/
+survey/node_modules/
+survey/dist/
+survey/.vercel/
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+**/*.sqlite*
+**/*.db
+**/*.csv
+**/*.dump
+**/*.log
+.env
+.env.*
+'@ | Set-Content -Encoding ascii ..\.vercelignore

@@ -1,0 +1,19 @@
+@'
+.local/
+node_modules/
+dist/
+.vercel/
+.git/
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.sqlite*
+*.db
+*.csv
+*.dump
+*.log
+.env
+.env.*
+'@ | Set-Content -Encoding ascii .vercelignore
