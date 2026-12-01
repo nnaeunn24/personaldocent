@@ -137,7 +137,17 @@ def register_issues(body, *, final_style=False):
 def validate(output, reference, context, artwork, *, focus=(), capture=False, final_style=False, service=False):
     if not isinstance(output, dict):
         return {"failure": "invalid_structure"}
-    body, status, summary = (output.get(key) for key in ("docent", "context_status", "adaptation_summary"))
+    status, summary = output.get("context_status"), output.get("adaptation_summary")
+    if not isinstance(summary, str) or status not in ("adapted", "profile_only"):
+        return {"failure": "invalid_structure"}
+    if service and status == "profile_only":
+        if output.get("paragraphs") != [] or output.get("context_evidence") != [] or summary.strip():
+            return {"failure": "invalid_structure"}
+        result = {"text": reference, "context_status": "profile_only", "adaptation_summary": ""}
+        if capture:
+            result["reported_context_status"] = status
+        return result
+    body = output.get("docent")
     if "paragraphs" in output:
         paragraphs = output["paragraphs"]
         if service and isinstance(paragraphs, str):
@@ -145,7 +155,7 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False, fi
         if not isinstance(paragraphs, list) or not all(isinstance(p, str) and p.strip() for p in paragraphs):
             return {"failure": "invalid_structure"}
         body = paragraph_body(paragraphs)
-    if not isinstance(body, str) or not isinstance(summary, str) or status not in ("adapted", "profile_only"):
+    if not isinstance(body, str):
         return {"failure": "invalid_structure"}
     body = body.strip().replace("\r\n", "\n")
     original_body = body
@@ -196,8 +206,13 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False, fi
         if not 250 <= len(body) <= 850:
             return {**diagnostic, "failure": "length"}
         applied = bool(context and status == "adapted" and summary and normalized(reference) != normalized(body))
+        similarity = SequenceMatcher(None, normalized(reference), normalized(body), autojunk=False).ratio()
+        if applied and similarity >= .83:
+            return {**diagnostic, "text": reference, "context_status": "profile_only",
+                    "adaptation_summary": ""}
         if capture:
-            diagnostic.update(context_evidence=evidence, reported_context_status=status)
+            diagnostic.update(context_evidence=evidence, reported_context_status=status,
+                              similarity=round(similarity, 3))
         return {**diagnostic, "text": body, "context_status": "adapted" if applied else "profile_only",
                 "adaptation_summary": summary}
     candidate = normalized(body)
@@ -247,6 +262,7 @@ def generate_from_prompt(artwork, context, reference, prompt, eligible_ids, *,
     from .generation_runtime.generator import CALL_OBSERVER, call_model
 
     model = model or os.getenv("SURVEY_GEMINI_MODEL", DEFAULT_MODEL)
+    target_length = len(reference)
     schema = {**SCHEMA, "properties": {**SCHEMA["properties"], "context_evidence": {
         "type": "array", "items": {"type": "string", "enum": list(eligible_ids)},
     }}}
@@ -285,9 +301,12 @@ def generate_from_prompt(artwork, context, reference, prompt, eligible_ids, *,
                     "length", "invalid_style", "invalid_structure", "invalid_register",
                     "artwork_detail", "wrong_artwork", "missing_context_evidence",
                 }):
+                    target_min = max(250, round(target_length * 0.9))
+                    target_max = min(850, round(target_length * 1.1))
                     prompt += (f"\n\n첫 응답은 {failure} 검사에서 통과하지 못했습니다. "
                                "입력의 작품과 근거를 다시 확인하고 올바른 JSON 객체를 작성하세요. "
-                               "존댓말을 사용하고 본문 400~600자를 목표로 하세요. "
+                               f"존댓말을 사용하고 본문 약 {target_length}자, 목표 범위 {target_min}~{target_max}자를 지향하세요. "
+                               "이 범위를 조금 벗어났다는 이유만으로 의미 있는 설명을 덜어 내거나 억지로 문장을 추가하지 마세요. "
                                "맥락 연결이 어렵더라도 근거를 인용한 WHY·WHAT·HOW 기반 본문을 작성하세요.")
                     continue
                 break

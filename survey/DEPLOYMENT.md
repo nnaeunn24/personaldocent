@@ -4,7 +4,7 @@
 
 ## 1. 연구 참여 안내 확정
 
-버전 7 파일럿은 동의 버전 `dev-3`을 사용한다. 승인된 버전 8 본조사 동의 버전은 `research-v1`이다. [src/consent.js](src/consent.js)의 `contextVersion`과 서버의 `SURVEY_CONSENT_VERSION`을 일치시킨다. 연구 모드는 개발용 동의 버전을 거부한다.
+버전 7 파일럿은 동의 버전 `dev-3`을 사용한다. 수정된 버전 8 연구 참여 안내의 동의 버전은 `research-v2`이다. [src/consent.js](src/consent.js)의 `contextVersion`, 서버의 `SURVEY_CONSENT_VERSION`, `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`을 모두 승인된 문구 버전과 일치시킨다. 기존 `research-v1` 동의 기록은 보존하고 새 문구는 별도 버전으로 기록한다. 연구 모드는 개발용 동의 버전을 거부한다.
 
 ## 2. Supabase 준비
 
@@ -27,7 +27,7 @@ Root Directory를 `survey`, Framework를 **Vite**, Build Command를 `npm run bui
 | `SURVEY_SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 secret key 또는 legacy `service_role` JWT |
 | `SURVEY_MODE` | 파일럿 환경은 `pilot`, 본조사 환경은 `research` |
 | `SURVEY_VERSION` | `7` (CONTEXT 버전은 `8`) |
-| `SURVEY_CONSENT_VERSION` | 버전 7 파일럿은 `dev-3`, 버전 8 릴리스는 `research-v1` |
+| `SURVEY_CONSENT_VERSION` | 버전 7 파일럿은 `dev-3`, 수정된 버전 8 안내는 `research-v2` |
 | `SURVEY_HYBRID`, `SURVEY_CONTEXT_ADAPTATION` | 둘 다 `off` |
 | `GEMINI_API_KEY` | 배포 환경에서 비워 둔다 |
 
@@ -60,9 +60,9 @@ Vercel의 **Settings → Environment Variables**에서 참가자가 접속할 �
 
 - 운영 Gemini API는 무료 티어를 사용한다. Vercel의 접속 국가 판정과 참여 동의 확인을 적용해 한국 내 만 18세 이상에게 파일럿을 제공한다.
 - 캡스톤 프로젝트 종료 후 3개월 동안 Supabase의 연구 데이터와 내려받은 Long·Wide CSV를 보관한 뒤 연구팀이 삭제한다. 연구 데이터 열람은 팀 Untitled 연구팀 구성원 3명으로 제한한다.
-- CONTEXT 입력 시 Gemini는 감상 질문 선택값과 작품 자료를 받는다. 등록된 일반 감상 문장으로 매핑된 경우에는 그 문장을 함께 보내고, 매핑되지 않으면 맥락을 비워 보낸다. 원문은 어느 경우에도 보내지 않는다. 무료 티어에서 전송한 자료와 결과가 품질 개선 또는 검토에 활용될 수 있음을 동의문에 표시한다.
+- CONTEXT 입력 원문은 로컬에서 일반화하며 Gemini에 보내거나 응답 저장소에 기록하지 않는다. Gemini에는 감상 질문 선택값, 작품 근거 자료와 생성된 설명이 전달된다. 원문이 일반화되지 않으면 감상 맥락 없이 프로필과 작품 자료만으로 생성한다. 전송 자료의 보관·서비스 개선 이용 여부는 실제 Google 계정과 모델의 현재 약관을 확인해 승인 문구에 반영한다. 이전 무료 티어 안내를 현재 정책으로 간주하지 않는다.
 
-미매핑 입력에서 감상 프로필과 작품 자료만으로 생성하는 경우까지 승인한 뒤 `src/consent.js`의 `contextVersion`을 서버의 `SURVEY_CONSENT_VERSION`과 맞춘다. `SURVEY_VERSION=8`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`, `SURVEY_GEMINI_MODEL=gemini-3.5-flash-lite`를 설정한다. `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`에는 현재 화면 문구가 승인된 동의문 버전을 넣는다. `SURVEY_CONTEXT_RETENTION`, `SURVEY_CONTEXT_ACCESS`, `SURVEY_CONTEXT_PROVIDER_TERMS`의 문구는 동의 체크박스 앞에 표시된다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로 등록한다. 누락된 승인 설정이 있으면 버전 8 시작 요청은 차단된다. 연구 모드는 개발 동의 버전을 거부한다.
+`src/consent.js`의 `contextVersion`, `SURVEY_CONSENT_VERSION`, `SURVEY_CONTEXT_APPROVED_CONSENT_VERSION`을 모두 승인된 안내 버전 `research-v2`와 맞춘다. `SURVEY_VERSION=8`, `SURVEY_CONTEXT_ADAPTATION=on`, `SURVEY_HYBRID=off`, `SURVEY_GEMINI_MODEL=gemini-3.5-flash-lite`를 설정한다. 보관·열람·제공자 정책 값이 누락되면 버전 8 시작 요청은 계속 차단된다. 화면에는 `src/consent.js`의 통합 안내가 표시되며, 별도 CONTEXT/Gemini 제목 영역은 표시하지 않는다. 운영 재개 전 실제 Google 계정·모델의 데이터 처리 조건이 연구팀이 승인한 안내와 일치하는지 확인한다. `GEMINI_API_KEY`는 Vercel 서버 환경변수로만 등록한다. 연구 모드는 개발 동의 버전을 거부한다.
 
 같은 주소에서 버전을 전환할 경우 새 빌드를 배포한다. 공개 전 가상 CONTEXT로 미입력 시 호출 0회, 정상 생성, 제한 또는 실패 시 동일 프로필 V2.0 대체, 원문 저장 열이 비어 있고 생성 상태가 기록되는지 확인한다. 본조사 분석 시 버전 8만 선택하고 파일럿은 계속 `study_mode`로 제외한다.
 

@@ -12,7 +12,7 @@ await mkdir(directory, { recursive: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 page.setDefaultTimeout(8000);
 const url = process.env.SURVEY_TEST_URL || 'http://127.0.0.1:5173';
-const contextVersion = process.env.SURVEY_TEST_CONSENT_VERSION === 'research-v1';
+const contextVersion = process.env.SURVEY_TEST_CONSENT_VERSION === 'research-v2';
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const text = value => page.getByText(value, { exact: true });
@@ -53,6 +53,12 @@ async function checkChoiceWidths() {
   for (const width of [360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await fit();
+    const spacing = await page.locator('.choices').evaluate(group => ({
+      gap: getComputedStyle(group).rowGap,
+      paddings: [...group.querySelectorAll('.choice')].map(choice => getComputedStyle(choice).padding),
+    }));
+    assert.equal(spacing.gap, '10px');
+    assert.ok(spacing.paddings.every(padding => padding === '10px 16px'));
     assert.ok(await page.locator('.choice').evaluateAll(choices => choices.every(choice => {
       const bounds = choice.getBoundingClientRect();
       const label = choice.querySelector('span');
@@ -66,6 +72,8 @@ async function checkChoiceWidths() {
 }
 async function checkHeader() {
   await button('이전 화면').waitFor();
+  assert.equal(Math.round((await page.locator('.top').boundingBox()).height), 60);
+  assert.deepEqual(await page.locator('.back').boundingBox().then(({ width, height }) => [width, height]), [44, 44]);
   assert.equal(await text('müze. 사용자 평가 설문').count(), 0);
   assert.equal(await page.locator('progress, [role=progressbar]').count(), 0);
   assert.equal(await page.getByText(/설문 진행률|문항 응답|개인화 질문 진행률/).count(), 0);
@@ -74,6 +82,13 @@ const fit = async () => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(await page.locator('img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)), true);
 };
+async function checkPosterCover(target) {
+  assert.ok(await target.locator('.posters').evaluate(posters => {
+    const image = posters.querySelector('.poster-slide.active img').getBoundingClientRect();
+    const pocket = posters.querySelector('.pocket').getBoundingClientRect();
+    return pocket.top < image.bottom && pocket.bottom >= image.bottom - 1;
+  }));
+}
 const rate = async (letter) => {
   await heading('설명 ' + letter + ' 평가').waitFor();
   assert.equal(await page.evaluate(() => scrollY), 0);
@@ -84,6 +99,18 @@ const rate = async (letter) => {
   assert.equal(await page.locator('.question-title').first().evaluate(el => getComputedStyle(el).fontSize), '18px');
   assert.equal(await page.locator('.question-title').first().evaluate(el => getComputedStyle(el).fontWeight), '600');
   assert.equal(await page.locator('.scale label').first().evaluate(el => getComputedStyle(el).fontWeight), '400');
+  const questionGaps = await page.locator('.content').evaluate(content => {
+    const questions = [...content.querySelectorAll(':scope > .question')];
+    return questions.slice(0, -1).map((question, index) => {
+      const bounds = selector => question.querySelector(selector).getBoundingClientRect();
+      const title = bounds('.question-title');
+      const scale = bounds('.scale');
+      const legend = bounds('.legend');
+      const nextTitle = questions[index + 1].querySelector('.question-title').getBoundingClientRect();
+      return { titleToNumbers: scale.top - title.bottom, labelsToNextQuestion: nextTitle.top - legend.bottom };
+    });
+  });
+  assert.ok(questionGaps.every(({ titleToNumbers, labelsToNextQuestion }) => labelsToNextQuestion > titleToNumbers));
   assert.equal(await button('다음').isDisabled(), true);
   await checkHeader();
   await checkScaleWidths();
@@ -104,6 +131,7 @@ try {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => document.fonts.ready);
     await fit();
+    await checkPosterCover(page);
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `${width} × ${height}`);
     const start = await button('설문 시작하기').boundingBox();
     assert.ok(start.y + start.height <= height, `${width} × ${height} start button`);
@@ -128,25 +156,35 @@ try {
   await timingPage.goto(url, { waitUntil: 'domcontentloaded' });
   const startTime = performance.now();
   await timingPage.locator('.home-copy button').click();
-  await timingPage.locator('.consent-screen h1').waitFor();
-  const consentVisibleMs = performance.now() - startTime;
+  await timingPage.getByRole('button', { name: '불러오는 중…' }).waitFor();
+  assert.equal(await timingPage.locator('.consent-screen').count(), 0);
   assert.equal(openCompleted, false);
   initialization.resolve();
+  await timingPage.locator('.consent-screen h1').waitFor();
+  const consentVisibleMs = performance.now() - startTime;
   await timingPage.locator('.content[aria-busy="false"]').waitFor();
-  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 1);
-  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 1);
-  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 1);
-  assert.equal(await timingPage.getByRole('heading', { name: '감상 맥락 및 Gemini 데이터 처리 안내' }).count(), 1);
-  assert.equal(await timingPage.locator('.context-processing .context-disclosure p').count(), 3);
+  assert.equal(openCompleted, true);
+  assert.equal(await timingPage.locator('.context-processing').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
   assert.equal(await timingPage.locator('.consent-screen .content > p').nth(0).textContent(),
     '안녕하세요.\n성균관대학교 캡스톤설계프로젝트 팀 Untitled입니다.');
   assert.equal(await timingPage.locator('.consent-screen .content > p').nth(1).textContent(),
     '본 설문은 도슨트 설명과 작품 감상 경험에 관한 조사이며, 소요 시간은 약 5~7분입니다.');
   assert.equal(await timingPage.locator('.consent-screen .content > p').nth(2).textContent(),
-    '수집된 응답은 프로젝트 연구 및 서비스 평가 목적으로 활용되며,\n연구팀만 열람하고 프로젝트 종료 후 3개월 이내에 파기합니다.\n설문 참여는 자발적이며 언제든 중단할 수 있습니다.');
+    '수집된 응답은 프로젝트 연구 및 서비스 평가 목적으로 활용되며,\n연구팀만 열람하고 프로젝트 종료 후 3개월 이내에 파기합니다.');
   assert.equal(await timingPage.locator('.consent-screen .content > p').nth(3).textContent(),
+    '설문 참여는 자발적이며 언제든 중단할 수 있습니다.');
+  assert.equal(await timingPage.locator('.consent-screen .content > p').nth(4).textContent(),
     '진솔하게 답변해 주시면 감사하겠습니다.');
+  const notice = await timingPage.locator('.consent-screen .content').innerText();
+  const noticeHeight = await timingPage.locator('.consent-screen .content').evaluate(el => el.getBoundingClientRect().height);
   await timingPage.locator('.agreement').click();
+  assert.equal(await timingPage.getByRole('button', { name: '동의하고 계속하기' }).isEnabled(), true);
+  await timingPage.waitForTimeout(1100);
+  assert.equal(await timingPage.locator('.consent-screen .content').innerText(), notice);
+  assert.equal(await timingPage.locator('.consent-screen .content').evaluate(el => el.getBoundingClientRect().height), noticeHeight);
   await timingPage.getByRole('button', { name: '동의하고 계속하기' }).click();
   for (let index = 0; index < 3; index++) {
     await timingPage.locator('.choice').first().click();
@@ -155,12 +193,9 @@ try {
   await timingPage.locator('textarea').waitFor();
   assert.equal(await timingPage.locator('textarea').getAttribute('maxlength'), '500');
   assert.equal(await timingPage.getByRole('button', { name: '건너뛰기' }).isEnabled(), true);
-  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
-  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
-  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
   assert.equal(await timingPage.locator('.context-disclosure p').count(), 1);
   await timingPage.close();
-  console.log(`Consent screen displayed in ${Math.round(consentVisibleMs)}ms while initialization was pending.`);
+  console.log(`Consent screen displayed after initialization in ${Math.round(consentVisibleMs)}ms.`);
   await text('müze.').waitFor();
   assert.equal(await page.locator('.home-copy h1').evaluate(el => getComputedStyle(el).fontSize), '22px');
   assert.equal(await page.locator('.home-copy h1').evaluate(el => getComputedStyle(el).fontWeight), '500');
@@ -188,10 +223,11 @@ try {
   await swipe(55, 345);
   await page.locator('.poster-slide:first-child.active').waitFor();
   await button('설문 시작하기').click();
-  await checkHeader();
   await heading('연구 참여 안내').waitFor();
+  await checkHeader();
   await page.locator('.content[aria-busy="false"]').waitFor();
   assert.equal(await page.locator('.consent-details li').count(), 0);
+  assert.equal(await page.locator('.context-processing').count(), 0);
   await page.getByText('본 설문은 도슨트 설명과 작품 감상 경험에 관한 조사이며, 소요 시간은 약 5~7분입니다.', { exact: false }).waitFor();
   assert.equal(await page.getByRole('checkbox').isChecked(), false);
   assert.equal(await button('동의하고 계속하기').isDisabled(), true);
@@ -228,6 +264,7 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.agreement').click();
+  assert.equal(await button('동의하고 계속하기').isEnabled(), true);
   await button('동의하고 계속하기').click();
   await heading(/어떤 경험을 하고 싶나요/).waitFor();
   assert.equal(await page.locator('.question-title').evaluate(el => getComputedStyle(el).fontSize), '18px');
@@ -251,6 +288,9 @@ try {
   if (contextVersion) {
     await page.locator('textarea').waitFor();
     await button('건너뛰기').click();
+    await page.locator('.preparation .top').waitFor();
+    assert.equal(Math.round((await page.locator('.preparation .top').boundingBox()).height), 60);
+    assert.deepEqual(await page.locator('.preparation .back').boundingBox().then(({ width, height }) => [width, height]), [44, 44]);
   }
   await page.locator('.artwork').waitFor();
   console.log(`CONTEXT skipped: preparation screen to artwork in ${Math.round(performance.now() - preparationStartedAt)}ms.`);
@@ -350,12 +390,26 @@ try {
   assert.equal(preview.request().postDataJSON().draft.ratings.B.PP1, 1);
   assert.equal(preview.request().postDataJSON().draft.reason, '');
   await heading('서비스 이용의도').waitFor();
+  await checkHeader();
   console.log(`Service intent: final-comparison click to page in ${Math.round(performance.now() - intentStartedAt)}ms.`);
-  await page.getByText(`앞서 감상하신 설명 ${revealed.personalizedLabel}는 여러분의 감상 선호를 반영한 개인화 AI 도슨트입니다.`, { exact: false }).waitFor();
+  assert.equal(await page.getByText(/앞서 감상하신 설명/).count(), 0);
   await heading(/앞으로 다른 작품을 감상할 때도/).waitFor();
-  assert.equal(await button('이전 화면').count(), 0);
+  const returnToComparison = page.waitForResponse(response => response.request().postDataJSON()?.action === 'preview_attempt');
+  await button('이전 화면').click();
+  await heading('최종 비교 평가').waitFor();
+  await button('다음').click();
+  const comparisonResponse = await returnToComparison;
+  const comparisonState = await comparisonResponse.json();
+  assert.equal(comparisonResponse.status(), 200);
+  assert.ok(comparisonState.personalizedLabel);
+  await heading('서비스 이용의도').waitFor();
+  await checkHeader();
   assert.equal(await button('설문 제출').isDisabled(), true);
   await page.goBack();
+  await heading('최종 비교 평가').waitFor();
+  const historyBackToIntent = page.waitForResponse(response => response.request().postDataJSON()?.action === 'preview_attempt');
+  await button('다음').click();
+  assert.equal((await historyBackToIntent).status(), 200);
   await heading('서비스 이용의도').waitFor();
   await page.locator('.scale label').nth(4).click();
   assert.equal(await page.locator('.scale .marked').count(), 1);
@@ -422,6 +476,7 @@ try {
     await screen.goto(url, { waitUntil: 'networkidle' });
     assert.equal(await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.ok((await screen.locator('#root').boundingBox()).width <= 430);
+    await checkPosterCover(screen);
     await screen.close();
   }
   assert.deepEqual(errors, []);

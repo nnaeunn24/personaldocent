@@ -148,7 +148,14 @@ def persist(store, action, **payload):
 
 class SurveyHandler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/survey":
+        path = urlsplit(self.path).path
+        lab = path == "/api/context-lab" and (
+            mode() == "development" and not os.getenv("VERCEL") and os.getenv("SURVEY_CONTEXT_LAB") == "on"
+            and self.client_address[0] == "127.0.0.1"
+            and self.headers.get("Origin") in ("http://127.0.0.1:5173", "http://localhost:5173")
+            and self.headers.get_content_type() == "application/json"
+        )
+        if path != "/api/survey" and not lab:
             self.send_error(404)
             return
         try:
@@ -156,8 +163,13 @@ class SurveyHandler(BaseHTTPRequestHandler):
             if not 0 < length <= 32_768:
                 raise StudyError("요청 크기를 확인해 주세요.")
             body = json.loads(self.rfile.read(length))
-            response, status = handle(body, self.headers.get("Authorization", ""),
-                                      self.headers.get("X-Vercel-IP-Country", "")), 200
+            if lab:
+                from .context_lab import run
+
+                response, status = run(body), 200
+            else:
+                response, status = handle(body, self.headers.get("Authorization", ""),
+                                          self.headers.get("X-Vercel-IP-Country", "")), 200
         except StudyError as error:
             response, status = {"error": str(error)}, error.status
         except (KeyError, ValueError, TypeError, AttributeError):

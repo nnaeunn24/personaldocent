@@ -44,8 +44,8 @@ function Scale({ name, groupLabel, value, change }) {
   </>;
 }
 
-function Question({ text, children }) {
-  return <section className="question"><h2 className="question-title">{text}</h2>{children}</section>;
+function Question({ text, children, scale = false }) {
+  return <section className={scale ? 'question scale-question' : 'question'}><h2 className="question-title">{text}</h2>{children}</section>;
 }
 
 function Artwork({ item }) {
@@ -135,7 +135,7 @@ function Preparation({ back }) {
   return <main className="screen preparation" data-node-id="345:4025">
     <header className="top">
       <button aria-label={buttons.previousScreen} className="back" type="button" onClick={back}>
-        <img src="/assets/preparation-back.svg" alt="" />
+        <img src="/assets/back.svg" width="44" height="44" alt="" />
       </button>
     </header>
     <section className="preparation-message" role="status">
@@ -156,6 +156,7 @@ function App() {
   const [context, setContext] = useState(null);
   const [pendingProfile, setPendingProfile] = useState(null);
   const [serviceIntent, setServiceIntent] = useState(null);
+  const [intentReturnToFinal, setIntentReturnToFinal] = useState(false);
   const [onHome, setOnHome] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -207,6 +208,7 @@ function App() {
         });
       }
       setCurrent(response.data);
+      if (action === 'open_attempt' || action === 'preview_attempt') setIntentReturnToFinal(false);
       if (action === 'open_attempt') {
         showDraft(response.data.draft);
         setAgreed(false);
@@ -237,7 +239,7 @@ function App() {
 
   const preparedContext = useRef(null);
   const hasContext = current?.surveyVersion === CONTEXT_SURVEY_VERSION && current.contextEnabled;
-  const step = current?.completed ? 'done' : current?.personalizedLabel ? 'intent' : onHome ? null : draft?.step;
+  const step = current?.completed ? 'done' : current?.personalizedLabel && !intentReturnToFinal ? 'intent' : onHome ? null : draft?.step;
   const steps = hasContext ? contextSteps : surveySteps;
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -277,7 +279,8 @@ function App() {
   }
 
   function back() {
-    if (step === 'consent') {
+    if (step === 'intent') setIntentReturnToFinal(true);
+    else if (step === 'consent') {
       setAgreed(false);
       setOnHome(true);
     }
@@ -309,7 +312,6 @@ function App() {
     } else {
       setOnHome(false);
       setAgreed(false);
-      showDraft(initialDraft());
       perform('open_attempt');
     }
   }} busy={busy} error={error} />;
@@ -349,14 +351,6 @@ function App() {
   if (step === 'consent') {
     contents = <>{title(consent.title)}
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
-      {hasContext && disclosure && <section className="context-processing" aria-labelledby="context-processing-title">
-        <h2 id="context-processing-title">{consent.contextProcessingTitle}</h2>
-        {consent.contextProcessing.map(text => <p key={text}>{text}</p>)}
-        <div className="context-disclosure">
-          {[disclosure.retention, disclosure.access, disclosure.provider_terms]
-            .map((text, index) => <p key={index}>{text}</p>)}
-        </div>
-      </section>}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
       {canResetDevelopmentSession(current?.mode) &&
         <p className="notice">{consent.developmentNotice}{hasContext && consent.developmentContextSuffix}</p>}
@@ -396,7 +390,7 @@ function App() {
   } else if (isRate) {
     headerTitle = `${labels[letter]}${ratingCopy.titleSuffix}`;
     contents = <><Replay items={[item]} />
-      {ratings.map(([key, text]) => <Question text={text} key={key}>
+      {ratings.map(([key, text]) => <Question scale text={text} key={key}>
         <Scale name={key} groupLabel={text} value={draft.ratings[letter][key]} change={value => set('ratings', {
           ...draft.ratings, [letter]: { ...draft.ratings[letter], [key]: value },
         })} />
@@ -408,9 +402,8 @@ function App() {
     const personalizedLabel = labels[current.personalizedLabel];
     const question = serviceIntentCopy.question(personalizedLabel);
     headerTitle = serviceIntentCopy.title;
-    contents = <><p>{serviceIntentCopy.introduction(personalizedLabel)}</p>
-      <Replay items={current.presentations.filter(p => p.explanation_label === current.personalizedLabel)} />
-      <Question text={question}>
+    contents = <><Replay items={current.presentations.filter(p => p.explanation_label === current.personalizedLabel)} />
+      <Question scale text={question}>
         <Scale name="INT1" groupLabel={question} value={serviceIntent}
           change={value => {
             setError('');
@@ -436,10 +429,10 @@ function App() {
   }
 
   return <main className={isView ? 'screen viewing' : profileQuestion ? 'screen personalization'
-    : step === 'consent' ? 'screen consent-screen' : 'screen'}>
+    : step === 'consent' ? 'screen consent-screen' : isRate ? 'screen rating-screen' : 'screen'}>
     {!headerTitle && <DevelopmentReset mode={current?.mode} busy={busy} />}
     <header className={headerTitle ? 'top titled' : 'top'}>
-      {!isIntent && <button aria-label={buttons.previousScreen} type="button" className="back" disabled={busy && step !== 'consent'} onClick={back}><img width="44" height="44" src="/assets/back.svg" alt="" /></button>}
+      <button aria-label={buttons.previousScreen} type="button" className="back" disabled={busy && step !== 'consent'} onClick={back}><img width="44" height="44" src="/assets/back.svg" alt="" /></button>
       {headerTitle && <h1 className="screen-title" ref={heading} tabIndex="-1">{headerTitle}</h1>}
       {headerTitle && <DevelopmentReset mode={current?.mode} busy={busy} />}
     </header>

@@ -79,12 +79,15 @@ class SurveyTests(unittest.TestCase):
         with patch.dict(os.environ, {"SURVEY_CONTEXT_ADAPTATION": "on"}):
             reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
             with patch("server.study.generate_adaptation") as generate:
-                generate.return_value = {"text": reference, "calls": 1, "model": "test",
+                generate.return_value = {"text": "생성됐지만 맥락이 반영되지 않은 설명입니다.", "calls": 1, "model": "test",
                                          "context_status": "profile_only"}
                 unchanged = presentations_for(2, self.profile, "테스트 맥락")[0]
-                self.assertEqual(unchanged["generation_method"], "precomputed")
+                self.assertEqual(unchanged["docent_text"], reference)
+                self.assertEqual(unchanged["generation_method"], "fallback")
                 self.assertEqual(unchanged["context_status"], "profile_only")
-                self.assertFalse(unchanged["fallback_used"])
+                self.assertEqual(unchanged["generation_status"], "generated")
+                self.assertEqual(unchanged["fallback_reason"], "context_not_applied")
+                self.assertTrue(unchanged["fallback_used"])
                 generate.return_value = {"calls": 1, "model": "test", "failure": "api_error",
                                          "api_http_status": 503, "api_error_type": "ServerError"}
                 fallback = presentations_for(2, self.profile, "테스트 맥락")[0]
@@ -261,6 +264,88 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(generate("The Bedroom", self.profile, CONTEXTS[0], ""),
                          {"calls": 0, "model": None, "failure": "context_not_generalized"})
 
+    def test_final_prompt_targets_profile_length_and_profile_only_uses_v2(self):
+        from .context_adaptation import focus_ids
+        from .context_policy import CONTEXT_THEMES
+        from .final_context import generate
+        from .generation_runtime.generator import CALL_OBSERVER
+
+        reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+        context = CONTEXT_THEMES["relationship_change"]
+        observed = []
+        profile_only = json.dumps({
+            "paragraphs": [], "context_status": "profile_only",
+            "adaptation_summary": "", "context_evidence": [],
+        })
+
+        def model_response(model, prompt, **kwargs):
+            observer = CALL_OBSERVER.get()
+            observer({"model": model, "prompt": prompt})
+            observed.append(prompt)
+            return {"text": profile_only}
+
+        with patch("server.generation_runtime.generator.call_model", side_effect=model_response):
+            result = generate("The Bedroom", self.profile, context, reference, capture=True)
+
+        self.assertIn(f"기존 V2.0 본문은 {len(reference)}자", observed[0])
+        self.assertIn(context, observed[0])
+        self.assertEqual(result["context_status"], "profile_only")
+        self.assertEqual(result["text"], reference)
+        self.assertEqual(result["calls"], 1)
+
+    def test_service_accepts_small_length_variance_without_repair(self):
+        from .context_adaptation import generate_from_prompt
+        from .context_policy import CONTEXT_THEMES
+        from .generation_runtime.generator import CALL_OBSERVER
+
+        reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+        context = CONTEXT_THEMES["relationship_change"]
+        focus = ("BED_CU_035",)
+        sentences = [
+            "침대와 의자의 배치를 차분히 살펴봅니다.",
+            "벽의 선과 가구의 관계를 함께 살펴봅니다.",
+            "작품 전체의 흐름을 다시 살펴봅니다.",
+        ]
+        paragraphs = [" ".join([sentence] * 7) for sentence in sentences]
+        generated = json.dumps({
+            "paragraphs": paragraphs, "context_status": "adapted",
+            "adaptation_summary": "가구와 벽의 관계가 감상 관점을 엽니다.",
+            "context_evidence": list(focus),
+        })
+
+        def model_response(model, prompt, **kwargs):
+            observer = CALL_OBSERVER.get()
+            observer({"model": model, "prompt": prompt})
+            return {"text": generated}
+
+        with patch("server.generation_runtime.generator.call_model", side_effect=model_response):
+            result = generate_from_prompt("The Bedroom", context, reference, "prompt",
+                                          focus, capture=True, final_style=True, service=True)
+
+        self.assertLessEqual(abs(len(result["text"]) - len(reference)), round(len(reference) * 0.1))
+        self.assertEqual(result["context_status"], "adapted")
+        self.assertEqual(result["calls"], 1)
+
+    def test_service_does_not_apply_a_context_sentence_appended_to_the_baseline(self):
+        from .context_adaptation import validate
+        from .context_adaptation import focus_ids
+        from .context_policy import CONTEXT_THEMES
+
+        reference = PERSONALIZED["bedroom", *self.profile.values()]["docent"]
+        context = CONTEXT_THEMES["relationship_change"]
+        output = {
+            "paragraphs": [reference, "익숙한 공간도 새로운 감정으로 느껴질 수 있습니다."],
+            "context_status": "adapted",
+            "adaptation_summary": "익숙한 공간을 다르게 바라봅니다.",
+            "context_evidence": [focus_ids("The Bedroom", context)[0]],
+        }
+
+        result = validate(output, reference, context, "The Bedroom",
+                          focus=focus_ids("The Bedroom", context), service=True)
+
+        self.assertEqual(result["context_status"], "profile_only")
+        self.assertEqual(result["text"], reference)
+
     def test_structured_adaptation_rejects_wrong_details_and_mixed_register(self):
         from .context_adaptation import validate
         from .context_policy import CONTEXT_THEMES
@@ -387,10 +472,11 @@ class SurveyTests(unittest.TestCase):
             snapshot = row["attempt_snapshot"]
             personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
             self.assertEqual(generate.call_args.args[2], "context_unavailable")
-            self.assertFalse(personal["fallback_used"])
+            self.assertTrue(personal["fallback_used"])
             self.assertEqual(personal["generation_status"], "generated")
             self.assertEqual(personal["context_status"], "profile_only")
-            self.assertIsNone(personal["fallback_reason"])
+            self.assertEqual(personal["generation_method"], "fallback")
+            self.assertEqual(personal["fallback_reason"], "context_not_applied")
             self.assertEqual(personal["generation_api_calls"], 1)
             safe = {**requested, "context": "색의 대비를 보고 싶어요.", "revision": row["revision"],
                     "confirmChange": True}

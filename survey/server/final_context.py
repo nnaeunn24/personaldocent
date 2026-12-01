@@ -3,7 +3,7 @@
 from pathlib import Path
 from functools import lru_cache
 
-from .context_adaptation import generate_from_prompt
+from .context_adaptation import focus_ids, generate_from_prompt
 from .context_evidence import evidence_for
 from .context_policy import UNMAPPED_CONTEXT, is_generalized_context
 
@@ -42,8 +42,12 @@ def generate(artwork, profile, context, reference, *, capture=False):
 
     evidence, units = prompt_evidence(artwork)
     template = Path(__file__).with_name("final_context_prompt.txt").read_text(encoding="utf-8")
-    prompt = render_template(template, {"input": {
-        "profile": profile, "visitor_context": context if mapped else None, **evidence,
+    prompt = render_template(template, {
+        "target_length": len(reference),
+        "input": {
+        "profile": profile, "visitor_context": context if mapped else None,
+        **evidence,
     }})
-    return generate_from_prompt(artwork, context if mapped else "", reference, prompt, units,
+    eligible_ids = focus_ids(artwork, context) if mapped else tuple(units)
+    return generate_from_prompt(artwork, context if mapped else "", reference, prompt, eligible_ids,
                                 capture=capture, final_style=True, service=True)

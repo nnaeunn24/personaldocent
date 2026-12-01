@@ -29,7 +29,7 @@ npm run dev
 ```dotenv
 SURVEY_MODE=development
 SURVEY_VERSION=8
-SURVEY_CONSENT_VERSION=research-v1
+SURVEY_CONSENT_VERSION=research-v2
 SURVEY_CONTEXT_ADAPTATION=on
 SURVEY_HYBRID=off
 SURVEY_GEMINI_MODEL=gemini-3.5-flash-lite
@@ -39,6 +39,15 @@ GEMINI_API_KEY=
 API 키는 로컬 환경변수 또는 Git에서 제외된 `survey/.env`에 설정한다. HOW 다음에 선택 CONTEXT가 표시된다. 같은 시도에서 먼저 건너뛰어 기존 설명을 확인한 뒤 설명 A에서 CONTEXT로 돌아와 가상 입력을 넣고 변경을 확인할 수 있다. 참가자 화면과 API 응답에는 생성 디버그 정보를 표시하지 않는다.
 
 ## 파일 구조
+
+### 로컬 CONTEXT 비교 실험
+
+로컬 Python API를 시작하기 전에 `SURVEY_CONTEXT_LAB=on`을 프로세스 환경에 설정하고 Vite에서
+[CONTEXT 비교 실험](http://127.0.0.1:5173/context-lab.html)을 연다. 실험 화면은 설문 응답을 저장하지 않는다.
+연구자가 작성한 합성 입력임을 확인한 뒤 A, B, C를 하나씩 수동 실행한다. A는 기존 V8이며 길이·말투
+보정이 한 번 실행될 수 있다. B와 C는 동일한 실험 프롬프트, 작품 근거와 생성 설정을 사용해 한 번씩
+호출하며, B는 기존 일반화 문장, C는 입력한 합성 문장을 전달한다.
+결과 카드에서 제공된 도슨트, 모델이 보고한 근거, 프롬프트와 생성 상태를 확인할 수 있다.
 
 ### VS Code에서 문구와 줄바꿈 편집
 
@@ -71,7 +80,7 @@ API 키는 로컬 환경변수 또는 Git에서 제외된 `survey/.env`에 설�
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | 브라우저가 익명 인증에 사용할 프로젝트 URL과 공개 키 |
 | `SURVEY_SUPABASE_URL`, `SURVEY_SUPABASE_SERVICE_ROLE_KEY` | 같은 프로젝트 URL과 서버 전용 secret key 또는 legacy service_role JWT |
 | `SURVEY_MODE` | 프론트엔드와 백엔드가 함께 사용한다. `development`는 SQLite, `pilot`과 `research`는 Supabase에만 저장한다. |
-| `SURVEY_VERSION`, `SURVEY_CONSENT_VERSION` | 현재 설문은 `SURVEY_VERSION=7` (`dev-3`)이다. CONTEXT를 활성화할 때는 버전 8 (`research-v1`)을 사용한다. 동의 버전은 `src/consent.js`와 일치해야 한다. |
+| `SURVEY_VERSION`, `SURVEY_CONSENT_VERSION` | 현재 설문은 `SURVEY_VERSION=7` (`dev-3`)이다. CONTEXT를 활성화할 때는 버전 8 (`research-v2`)을 사용한다. 동의 버전은 `src/consent.js`와 일치해야 한다. |
 | `SURVEY_CONTEXT_ADAPTATION`, `SURVEY_HYBRID`, `SURVEY_GEMINI_MODEL`, `GEMINI_API_KEY` | 로컬 개발용 생성 설정. 새 방식을 확인하려면 `SURVEY_CONTEXT_ADAPTATION=on`으로 Python을 시작한다. 기존 HYBRID는 비교용이다. 모델 기본값은 `gemini-3.5-flash-lite`이며 API 키는 서버에서만 사용한다. |
 
 본 연구 시작 전 연구자가 확정한 동의 안내 본문을 `src/consent.js`에 넣고 동의 버전을 갱신한다. `research` 모드는 개발용 동의 버전을 거부한다. 익명 사용자의 데이터베이스 직접 접근은 막고, 서버는 Supabase가 확인한 사용자 ID에 해당하는 응답만 반환한다. 파일럿과 본 연구는 별도 배정 블록과 응답으로 저장된다.
@@ -101,7 +110,7 @@ npm run build
 # 로컬 Python과 Vite가 실행된 상태
 node tests/mobile.e2e.js
 # 버전 8 서버를 테스트할 때
-$env:SURVEY_TEST_CONSENT_VERSION = 'research-v1'
+$env:SURVEY_TEST_CONSENT_VERSION = 'research-v2'
 node tests/mobile.e2e.js
 ```
 

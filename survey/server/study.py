@@ -185,20 +185,27 @@ def presentations_for(group, profile, context, generate=None):
                     failure = result.get("failure")
                     http_status, error_type = result.get("api_http_status"), result.get("api_error_type")
                     if not failure:
-                        text = result["text"]
                         context_status = result["context_status"]
-                        method = generation_method if text != row["docent"] else "precomputed"
                         status = "generated"
+                        if context_status == "profile_only":
+                            failure = "context_not_applied"
+                            fallback = True
+                            method = "fallback"
+                        else:
+                            text = result["text"]
+                            method = generation_method if text != row["docent"] else "precomputed"
                 except Exception:
                     text = row["docent"]
                     failure = "generator_error"
-                if failure:
+                if failure and status != "generated":
                     status = "failed"
             else:
                 status, failure = "unavailable", "disabled"
             latency = round((time.perf_counter() - start) * 1000)
-            fallback = status != "generated"
-            if fallback:
+            if status == "generated" and context_status == "profile_only":
+                fallback = True
+            elif status != "generated":
+                fallback = True
                 method, context_status = "fallback", "not_applied"
         results.append({
             "presentation_order": order, "explanation_label": "AB"[order - 1],
