@@ -119,7 +119,7 @@ class SurveyTests(unittest.TestCase):
             paragraphs = [
                 "먼저 화면에서 이어지는 선의 방향을 눈으로 따라가 보세요. 한 가지 방향으로 흐르는 듯하다가 옆으로 기울어진 선이 더해지면 시선이 잠시 다른 곳에서 멈춥니다. 가까이 놓인 두 방향을 번갈아 살피면 처음에는 눈에 띄지 않던 화면의 변화가 조금씩 드러납니다.",
                 "색이 갈라지는 경계에서도 같은 움직임을 찾아볼 수 있습니다. 또렷한 경계를 따라가던 눈이 주변의 넓은 색면으로 옮겨 가면, 각 부분이 따로 떨어져 보이기보다 화면의 구성을 함께 이루고 있다는 점이 눈에 들어옵니다. 서로 다른 요소가 만나는 위치를 비교해 보세요.",
-                "이제 처음 시선이 머물렀던 곳과 마지막으로 바라본 곳을 비교해 보세요. 익숙해진 방향과 새로 발견한 방향이 한 화면 안에 나란히 남습니다. 멀리서 전체 구도를 한 번 더 살피면, 처음 눈에 들어온 부분과 뒤늦게 발견한 부분이 어떤 대조를 이루는지 확인할 수 있습니다.",
+                "이제 처음 시선이 머물렀던 곳과 마지막으로 바라본 곳을 비교해 보세요. 익숙해진 방향과 새로 발견한 방향이 한 화면 안에 나란히 남습니다. 멀리서 전체 구도를 한 번 더 살피면, 처음 눈에 들어온 부분과 뒤늦게 발견한 부분의 대조가 더 뚜렷하게 느껴지지 않나요?",
             ]
             return SimpleNamespace(text=json.dumps({
                 "paragraphs": paragraphs, "context_status": "adapted",
@@ -151,13 +151,15 @@ class SurveyTests(unittest.TestCase):
             self.assertTrue(request("prepare_attempt", **params, revision=skipped["revision"],
                                     context=raw)["confirmationRequired"])
             generated = request("prepare_attempt", **params, revision=skipped["revision"], context=raw, confirmChange=True)
-            self.assertEqual(generated["contextDebug"]["context_status"], "adapted", generated["contextDebug"])
+            self.assertNotIn("contextDebug", generated)
             same = request("prepare_attempt", **params, revision=generated["revision"], context=raw)
             self.assertEqual(same["presentations"], generated["presentations"])
             model.assert_called_once()
             row = LocalStore(self.owner).operation("get")
             snapshot = row["attempt_snapshot"]
             personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
+            self.assertEqual(personal["context_status"], "adapted")
+            self.assertEqual(personal["generation_version"], "CONTEXT_ADAPTATION_V3")
             index = personal["presentation_order"] - 1
             self.assertEqual(skipped["presentations"][1 - index], generated["presentations"][1 - index])
             self.assertNotEqual(skipped["presentations"][index], generated["presentations"][index])
@@ -166,7 +168,7 @@ class SurveyTests(unittest.TestCase):
 
             at_limit = request("prepare_attempt", **params, revision=generated["revision"],
                                context=raw.ljust(500, "가"), confirmChange=True)
-            self.assertEqual(at_limit["contextDebug"]["context_status"], "adapted")
+            self.assertEqual(at_limit["presentations"], generated["presentations"])
             self.assertEqual(model.call_count, 2)
 
             ratings = {letter: dict.fromkeys(ITEMS, 5) for letter in "AB"}
@@ -176,8 +178,10 @@ class SurveyTests(unittest.TestCase):
             fallback = request("prepare_attempt", **params, revision=at_limit["revision"],
                                context=mixed, confirmChange=True)
             self.assertEqual(fallback["presentations"], skipped["presentations"])
-            self.assertEqual(fallback["contextDebug"]["generation_status"], "failed")
-            self.assertEqual(fallback["contextDebug"]["fallback_reason"], "timeout")
+            failed_snapshot = LocalStore(self.owner).operation("get")["attempt_snapshot"]
+            failed_personal = failed_snapshot["presentations"][index]
+            self.assertEqual(failed_personal["generation_status"], "failed")
+            self.assertEqual(failed_personal["fallback_reason"], "timeout")
             self.assertEqual(fallback["draft"]["ratings"]["AB"[index]], {})
             self.assertEqual(fallback["draft"]["ratings"]["AB"[1 - index]], ratings["AB"[1 - index]])
             self.assertNotIn(mixed, str(fallback))
@@ -215,14 +219,15 @@ class SurveyTests(unittest.TestCase):
             for output, failure in (
                 (quota, "quota"), (ConnectionError("network details"), "api_error"),
                 ("not JSON", "invalid_structure"),
-                (json.dumps({"paragraphs": ["하나", "둘"], "context_status": "adapted",
+                (json.dumps({"paragraphs": ["# 하나", "둘"], "context_status": "adapted",
                              "adaptation_summary": "감상 관점"}), "invalid_style"),
             ):
                 with self.subTest(failure=failure):
-                    model.side_effect = [output if isinstance(output, Exception) else
-                                         SimpleNamespace(text=output, usage_metadata=None)]
+                    recoverable = not isinstance(output, Exception)
+                    model.side_effect = ([SimpleNamespace(text=output, usage_metadata=None)] * 2
+                                         if recoverable else [output])
                     result = generate_adaptation("bedroom", self.profile, long_input, reference)
-                    self.assertEqual((result["failure"], result["calls"]), (failure, 1))
+                    self.assertEqual((result["failure"], result["calls"]), (failure, 2 if recoverable else 1))
                     self.assertNotIn(raw, model.call_args.kwargs["contents"])
 
     def test_adaptation_rejects_private_text_and_downgrades_copy(self):
@@ -339,9 +344,10 @@ class SurveyTests(unittest.TestCase):
         with (
             patch.dict(os.environ, env),
             patch("server.http.HostedStore") as hosted,
-            patch("server.study.generate_adaptation", return_value={
-                "model": "test", "calls": 1, "failure": "quota",
-            }) as generate,
+            patch("server.study.generate_adaptation", side_effect=[
+                {"model": "test", "calls": 1, "text": "새 감상 프로필 도슨트입니다.", "context_status": "profile_only"},
+                {"model": "test", "calls": 1, "failure": "quota"},
+            ]) as generate,
         ):
             row = {
                 "group_id": 1, "revision": 2, "presentations": [], "status": "in_progress",
@@ -378,17 +384,19 @@ class SurveyTests(unittest.TestCase):
             self.assertTrue(result["contextUsed"])
             self.assertNotIn(context, str(result))
             self.assertNotIn(context, str(row))
-            generate.assert_not_called()
             snapshot = row["attempt_snapshot"]
             personal = next(item for item in snapshot["presentations"] if item["condition"] == "personalized")
-            self.assertTrue(personal["fallback_used"])
-            self.assertEqual(personal["fallback_reason"], "context_not_generalized")
-            self.assertEqual(personal["generation_api_calls"], 0)
+            self.assertEqual(generate.call_args.args[2], "context_unavailable")
+            self.assertFalse(personal["fallback_used"])
+            self.assertEqual(personal["generation_status"], "generated")
+            self.assertEqual(personal["context_status"], "profile_only")
+            self.assertIsNone(personal["fallback_reason"])
+            self.assertEqual(personal["generation_api_calls"], 1)
             safe = {**requested, "context": "색의 대비를 보고 싶어요.", "revision": row["revision"],
                     "confirmChange": True}
             updated = handle(safe, "Bearer test")
             handle(safe, "Bearer test")
-            generate.assert_called_once()
+            self.assertEqual(generate.call_count, 2)
             self.assertNotEqual(generate.call_args.args[2], safe["context"])
             personal = next(item for item in row["attempt_snapshot"]["presentations"] if item["condition"] == "personalized")
             self.assertEqual(personal["fallback_reason"], "quota")

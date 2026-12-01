@@ -217,9 +217,6 @@ function App() {
           const { ratings, timings } = response.data.draft;
           Object.assign(next, { ratings, timings, preferred: '', reason: '' });
         }
-        if (import.meta.env.DEV && response.data.contextDebug) {
-          console.debug('Survey CONTEXT', response.data.contextDebug);
-        }
         showDraft(next);
         setPendingProfile(null);
         setContext(values.context);
@@ -352,6 +349,9 @@ function App() {
   if (step === 'consent') {
     contents = <>{title(consent.title)}
       {consent.introduction.map(text => <p key={text}>{text}</p>)}
+      {hasContext && consent.contextProcessing.map(text => <p key={text}>{text}</p>)}
+      {hasContext && disclosure && [disclosure.retention, disclosure.access, disclosure.provider_terms]
+        .map((text, index) => <p key={index}>{text}</p>)}
       {consent.closing.map(text => <p key={text}>{text}</p>)}
       {canResetDevelopmentSession(current?.mode) &&
         <p className="notice">{consent.developmentNotice}{hasContext && consent.developmentContextSuffix}</p>}

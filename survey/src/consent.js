@@ -1,7 +1,7 @@
 
 export const consent = {
   version: 'dev-3',
-  contextVersion: 'dev-4',
+  contextVersion: 'research-v1',
 
   title: '연구 참여 안내',
 
@@ -9,6 +9,10 @@ export const consent = {
     '안녕하세요.\n성균관대학교 캡스톤설계프로젝트 팀 Untitled입니다.',
     '본 설문은 도슨트 설명과 작품 감상 경험에 관한 조사이며,\n소요 시간은 약 5~7분입니다.',
     '수집된 응답은 프로젝트 연구 및 서비스 평가 목적으로 활용되며,\n연구팀만 열람하고 프로젝트 종료 후 3개월 이내에 파기합니다.\n설문 참여는 자발적이며 언제든 중단할 수 있습니다.',
+  ],
+
+  contextProcessing: [
+    '',
   ],
 
   closing: [

@@ -11,6 +11,7 @@ from .context_policy import CONTEXT_THEMES, is_generalized_context
 from .hybrid_adapter import CONTACT, DEFAULT_MODEL, INTERNAL_MARKUP, PLAIN_ENDING
 
 VERSION = "CONTEXT_ADAPTATION_V1"
+CASUAL_ENDING = re.compile(r"(?:봐|보자|하자|\s해|있어|없어|것이야|거야|잖아)[.!?…]?$")
 SCHEMA = {
     "type": "object",
     "required": ["paragraphs", "context_status", "adaptation_summary", "context_evidence"],
@@ -115,28 +116,60 @@ def exposes_context(text, context):
     return CONTACT.search(text) or (len(private) >= 8 and private in normalized(text))
 
 
-def validate(output, reference, context, artwork, *, focus=(), capture=False):
+def paragraph_body(paragraphs):
+    return "\n\n".join(" ".join(p.split()) for p in paragraphs)
+
+
+def register_issues(body, *, final_style=False):
+    issues = []
+    for index, paragraph in enumerate(re.split(r"\n(?:[ \t]*\n)+", body), 1):
+        sentences = re.split(r"(?<=[.!?…])\s+", paragraph)
+        for sentence in sentences:
+            if PLAIN_ENDING.search(sentence):
+                issues.append({"rule": "plain_ending", "paragraph": index, "text": sentence})
+            elif final_style and CASUAL_ENDING.search(sentence):
+                issues.append({"rule": "casual_ending", "paragraph": index, "text": sentence})
+        if not final_style and not re.search(r"(?:니다|세요|지요|어요|해요|까요|예요)[.!?…]?$", paragraph):
+            issues.append({"rule": "paragraph_ending", "paragraph": index, "text": sentences[-1]})
+    return issues
+
+
+def validate(output, reference, context, artwork, *, focus=(), capture=False, final_style=False, service=False):
     if not isinstance(output, dict):
         return {"failure": "invalid_structure"}
     body, status, summary = (output.get(key) for key in ("docent", "context_status", "adaptation_summary"))
     if "paragraphs" in output:
         paragraphs = output["paragraphs"]
+        if service and isinstance(paragraphs, str):
+            paragraphs = [p for p in re.split(r"\n\s*\n", paragraphs) if p.strip()]
         if not isinstance(paragraphs, list) or not all(isinstance(p, str) and p.strip() for p in paragraphs):
             return {"failure": "invalid_structure"}
-        body = "\n\n".join(" ".join(p.split()) for p in paragraphs)
+        body = paragraph_body(paragraphs)
     if not isinstance(body, str) or not isinstance(summary, str) or status not in ("adapted", "profile_only"):
         return {"failure": "invalid_structure"}
     body = body.strip().replace("\r\n", "\n")
+    original_body = body
+    if service and artwork == "The Bedroom":
+        body = re.sub(r"암스테르담\s*미술관", "암스테르담의 반 고흐 미술관", body)
+    if service and artwork == "The Starry Night":
+        body = re.sub(r"금성\s*주변", "금성으로 해석되는 밝은 천체 주변", body)
     summary = summary.strip()
     if exposes_context(body, context) or exposes_context(summary, context):
         return {"failure": "privacy"}
     diagnostic = {"candidate": body, "candidate_length": len(body)} if capture else {}
-    if status == "profile_only":
+    if capture and body != original_body:
+        diagnostic["artwork_labels_corrected"] = True
+    if status == "profile_only" and not service:
         return {**diagnostic, "reported_context_status": status, "text": reference, "context_status": "profile_only"}
     if artwork == "The Bedroom" and re.search(
         r"(?:왼쪽(?:에\s*(?:있는|놓인)|의)\s*(?:나무\s*)?침대|"
         r"왼쪽\s*벽(?:(?!오른쪽|침대 위)[^.!?\n]){0,65}초상화|"
         r"암스테르담\s*미술관|붉은색\s*침대(?:와|가|는|를))", body
+    ):
+        return {**diagnostic, "failure": "artwork_detail"}
+    if service and artwork == "The Starry Night" and re.search(
+        r"(?:삼\s*분의\s*일|3\s*분의\s*1|1/3)(?:을|를)?\s*차지하는\s*(?:밤\s*)?하늘|"
+        r"(?:밤\s*)?하늘[^.!?\n]{0,24}(?:삼\s*분의\s*일|3\s*분의\s*1|1/3)(?:만|을|를)?\s*차지", body
     ):
         return {**diagnostic, "failure": "artwork_detail"}
     paragraphs = re.split(r"\n(?:[ \t]*\n)+", body)
@@ -145,13 +178,28 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False):
                     "The Starry Night": ("아를의 침실", "The Bedroom")}
     if any(title.casefold() in body.casefold() for title in other_titles[artwork]):
         return {**diagnostic, "failure": "wrong_artwork"}
-    if ((len(paragraphs) != 3 if "paragraphs" in output else not 2 <= len(paragraphs) <= 3)
+    if ((not service and (len(paragraphs) != 3 if "paragraphs" in output else not 2 <= len(paragraphs) <= 3))
             or not re.search("[가-힣]", body)
             or INTERNAL_MARKUP.search(body)):
         return {**diagnostic, "failure": "invalid_style"}
-    if (any(PLAIN_ENDING.search(sentence) for sentence in sentences)
-            or not all(re.search(r"(?:니다|세요|지요|어요|해요|까요|예요)[.!?…]?$", p) for p in paragraphs)):
+    issues = register_issues(body, final_style=final_style)
+    if issues:
+        if capture:
+            diagnostic["register_issues"] = issues
         return {**diagnostic, "failure": "invalid_register"}
+    if service:
+        evidence = output.get("context_evidence")
+        if not isinstance(evidence, list) or not evidence or not all(
+            isinstance(unit, str) and unit in focus for unit in evidence
+        ):
+            return {**diagnostic, "failure": "missing_context_evidence"}
+        if not 250 <= len(body) <= 850:
+            return {**diagnostic, "failure": "length"}
+        applied = bool(context and status == "adapted" and summary and normalized(reference) != normalized(body))
+        if capture:
+            diagnostic.update(context_evidence=evidence, reported_context_status=status)
+        return {**diagnostic, "text": body, "context_status": "adapted" if applied else "profile_only",
+                "adaptation_summary": summary}
     candidate = normalized(body)
     baseline = normalized(reference)
     similarity = SequenceMatcher(None, baseline, candidate, autojunk=False).ratio()
@@ -173,22 +221,35 @@ def validate(output, reference, context, artwork, *, focus=(), capture=False):
     return {**diagnostics, "text": body, "context_status": "adapted", "adaptation_summary": summary}
 
 
-def generate(artwork, profile, context, reference, *, capture=False):
+def generate(artwork, profile, context, reference, *, capture=False, model=None):
     if not is_generalized_context(context):
         return {"calls": 0, "model": None, "failure": "context_not_generalized"}
-    from .generation_runtime.generator import BASE_DIR, CALL_OBSERVER, call_model, render_template
+    from .generation_runtime.generator import BASE_DIR, render_template
 
-    model = os.getenv("SURVEY_GEMINI_MODEL", DEFAULT_MODEL)
     template = (BASE_DIR / "prompts/adaptive_context_adaptation.txt").read_text(encoding="utf-8")
     focus = focus_ids(artwork, context)
-    schema = {**SCHEMA, "properties": {**SCHEMA["properties"], "context_evidence": {
-        "type": "array", "items": {"type": "string", "enum": list(focus)},
-    }}}
     angles = VIEWING_ANGLES.get(THEME_BY_CONTEXT[context], (None, None))
     prompt = render_template(template, {"input": {**artwork_evidence(artwork, profile["what"], focus),
                              "profile": profile, "visitor_context": context,
                              "artwork_notes": ARTWORK_NOTES[artwork],
                              "viewing_angle": angles[0 if artwork == "The Bedroom" else 1]}})
+    return generate_from_prompt(artwork, context, reference, prompt, focus, capture=capture, model=model)
+
+
+def parse_service_response(raw):
+    text = raw.strip().lstrip("\ufeff")
+    fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL | re.IGNORECASE)
+    return json.loads(fence[1] if fence else text)
+
+
+def generate_from_prompt(artwork, context, reference, prompt, eligible_ids, *,
+                         capture=False, repair=True, model=None, final_style=False, service=False):
+    from .generation_runtime.generator import CALL_OBSERVER, call_model
+
+    model = model or os.getenv("SURVEY_GEMINI_MODEL", DEFAULT_MODEL)
+    schema = {**SCHEMA, "properties": {**SCHEMA["properties"], "context_evidence": {
+        "type": "array", "items": {"type": "string", "enum": list(eligible_ids)},
+    }}}
     calls = 0
     started = time.monotonic()
     input_tokens = output_tokens = 0
@@ -201,7 +262,7 @@ def generate(artwork, profile, context, reference, *, capture=False):
 
     token = CALL_OBSERVER.set(count_call)
     try:
-        for attempt in range(2):
+        for attempt in range(2 if repair else 1):
             if trace is not None:
                 trace.append({"prompt": prompt})
             usage = call_model(model, prompt, temperature=.55 if attempt == 0 else .3,
@@ -209,14 +270,28 @@ def generate(artwork, profile, context, reference, *, capture=False):
             input_tokens += usage.get("input_tokens") or 0
             output_tokens += usage.get("output_tokens") or 0
             try:
-                output = json.loads(usage["text"])
-                result = validate(output, reference, context, artwork, focus=focus, capture=capture)
+                output = parse_service_response(usage["text"]) if service else json.loads(usage["text"])
+                result = validate(output, reference, context, artwork, focus=eligible_ids,
+                                  capture=capture, final_style=final_style, service=service)
             except (KeyError, ValueError, TypeError):
                 result = {"failure": "invalid_structure"}
             if trace is not None:
-                trace[-1].update(response=usage["text"], validation=result.copy())
+                trace[-1].update(response=usage["text"], validation=result.copy(), usage={
+                    key: usage.get(key) for key in ("elapsed_seconds", "wait_seconds", "input_tokens", "output_tokens")
+                })
             failure = result.get("failure")
-            if (failure not in ("length", "invalid_register") or attempt
+            if service:
+                if (attempt == 0 and time.monotonic() - started < 20 and failure in {
+                    "length", "invalid_style", "invalid_structure", "invalid_register",
+                    "artwork_detail", "wrong_artwork", "missing_context_evidence",
+                }):
+                    prompt += (f"\n\n첫 응답은 {failure} 검사에서 통과하지 못했습니다. "
+                               "입력의 작품과 근거를 다시 확인하고 올바른 JSON 객체를 작성하세요. "
+                               "존댓말을 사용하고 본문 400~600자를 목표로 하세요. "
+                               "맥락 연결이 어렵더라도 근거를 인용한 WHY·WHAT·HOW 기반 본문을 작성하세요.")
+                    continue
+                break
+            if (not repair or failure not in ("length", "invalid_register") or attempt
                     or "paragraphs" not in output or time.monotonic() - started >= 15):
                 break
             previous = [" ".join(p.split()) for p in output["paragraphs"]]
@@ -241,6 +316,7 @@ def generate(artwork, profile, context, reference, *, capture=False):
     if capture and initial_length is not None:
         result["initial_length"] = initial_length
     if trace is not None:
-        result.update(trace=trace, focus_units=focus, response_schema=schema)
+        result.update(trace=trace, focus_units=eligible_ids, response_schema=schema,
+                      elapsed_seconds=round(time.monotonic() - started, 2))
     return {"model": model, "calls": calls, "input_tokens": input_tokens,
             "output_tokens": output_tokens, **result}

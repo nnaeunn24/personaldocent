@@ -4,6 +4,8 @@ import re
 
 from .hybrid_adapter import CONTACT
 
+UNMAPPED_CONTEXT = "context_unavailable"
+
 CONTEXT_THEMES = {
     "relationship_change": "관계가 달라진 뒤 익숙한 공간이 낯설게 느껴지거나 여러 감정이 공존하는 관점",
     "solitude": "혼자 머무는 시간에 공간의 비어 있는 부분과 존재의 흔적을 살펴보는 관점",
@@ -52,3 +54,9 @@ def generalize_context(text):
 
 def is_generalized_context(text):
     return text in CONTEXT_THEMES.values()
+
+
+def context_for_generation(text):
+    if text and text.strip():
+        return generalize_context(text) or UNMAPPED_CONTEXT
+    return None

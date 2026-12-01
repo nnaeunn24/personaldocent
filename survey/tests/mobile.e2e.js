@@ -12,7 +12,7 @@ await mkdir(directory, { recursive: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 page.setDefaultTimeout(8000);
 const url = process.env.SURVEY_TEST_URL || 'http://127.0.0.1:5173';
-const contextVersion = process.env.SURVEY_TEST_CONSENT_VERSION === 'dev-4';
+const contextVersion = process.env.SURVEY_TEST_CONSENT_VERSION === 'research-v1';
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const text = value => page.getByText(value, { exact: true });
@@ -128,9 +128,9 @@ try {
   assert.equal(openCompleted, false);
   initialization.resolve();
   await timingPage.locator('.content[aria-busy="false"]').waitFor();
-  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
-  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
-  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
+  assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 1);
+  assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 1);
+  assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 1);
   await timingPage.locator('.agreement').click();
   await timingPage.getByRole('button', { name: '동의하고 계속하기' }).click();
   for (let index = 0; index < 3; index++) {
@@ -143,7 +143,7 @@ try {
   assert.equal(await timingPage.getByText('테스트 보관 안내').count(), 0);
   assert.equal(await timingPage.getByText('테스트 열람 안내').count(), 0);
   assert.equal(await timingPage.getByText('테스트 Google Gemini 처리 안내').count(), 0);
-  assert.equal(await timingPage.locator('.context-disclosure p').count(), 2);
+  assert.equal(await timingPage.locator('.context-disclosure p').count(), 1);
   await timingPage.close();
   console.log(`Consent screen displayed in ${Math.round(consentVisibleMs)}ms while initialization was pending.`);
   await text('müze.').waitFor();
@@ -257,9 +257,8 @@ try {
     await input.waitFor();
     await input.fill('가'.repeat(501));
     assert.equal((await input.inputValue()).length, 500);
-    const entered = '시험이 끝났어요!\n이제 좀 쉬고 싶어요 :)';
+    const entered = '가상의 시계가\n멈춰 있어요.';
     await input.fill(entered);
-    const diagnostic = page.waitForEvent('console', { predicate: message => message.text().startsWith('Survey CONTEXT') });
     const accepted = page.waitForEvent('dialog').then(dialog => dialog.accept());
     const preparing = page.waitForResponse(response => {
       const values = response.request().postDataJSON();
@@ -267,10 +266,9 @@ try {
     });
     await Promise.all([accepted, forward()]);
     const response = await (await preparing).json();
-    assert.equal(response.contextDebug.contextSubmitted, true);
-    assert.ok(!JSON.stringify(response).includes('시험이 끝났어요'));
-    const logged = await diagnostic;
-    assert.deepEqual(await logged.args()[1].jsonValue(), response.contextDebug);
+    assert.equal(response.contextUsed, true);
+    assert.equal(Object.hasOwn(response, 'contextDebug'), false);
+    assert.ok(!JSON.stringify(response).includes('가상의 시계가'));
     await page.locator('.artwork').waitFor();
     await button('이전 화면').click();
     assert.equal(await input.inputValue(), entered);

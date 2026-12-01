@@ -7,8 +7,8 @@ import secrets
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from .context_adaptation import VERSION as ADAPTATION_VERSION
-from .context_policy import generalize_context, is_generalized_context
+from .context_policy import UNMAPPED_CONTEXT, context_for_generation, is_generalized_context
+from .final_context import VERSION as ADAPTATION_VERSION
 from .hybrid_adapter import DEFAULT_MODEL, VERSION as HYBRID_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,11 +128,11 @@ def generate_existing(artwork, profile, context, reference):
 
 
 def generate_adaptation(artwork, profile, context, reference, **options):
-    if mode() == "development" and not is_generalized_context(context):
-        context = generalize_context(context)
-    if mode() != "development" and (not hosted_context_disclosure() or not is_generalized_context(context)):
+    if mode() == "development" and context != UNMAPPED_CONTEXT and not is_generalized_context(context):
+        context = context_for_generation(context)
+    if mode() != "development" and not hosted_context_disclosure():
         return {"calls": 0, "model": None, "failure": "context_not_generalized"}
-    from .context_adaptation import generate
+    from .final_context import generate
 
     return generate(NAMES[artwork], profile, context, reference, **options)
 

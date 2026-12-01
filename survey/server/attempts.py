@@ -4,7 +4,7 @@ import hmac
 import json
 from uuid import UUID, uuid4
 
-from .context_policy import generalize_context
+from .context_policy import context_for_generation
 from .study import (
     CONTEXT_SURVEY_VERSION, StudyError, clean_draft, initial_state, now, presentations_for,
     public_state, survey_version, validate_complete, validate_ready,
@@ -63,14 +63,6 @@ def attempt_request(store, action, body, version, *, development, hosted_context
             draft["ratings"][label] = {}
             draft["timings"][label] = {}
             response["draft"].update(ratings=draft["ratings"], timings=draft["timings"])
-        if development and allow_context:
-            response["contextDebug"] = {
-                "contextSubmitted": response["contextUsed"],
-                "adaptationRequested": response["contextUsed"] and personal.get("generation_version") is not None,
-                **{key: personal.get(key) for key in (
-                    "generation_status", "context_status", "fallback_used", "fallback_reason",
-                )},
-            }
         return response
 
     if action == "open_attempt":
@@ -149,15 +141,10 @@ def attempt_request(store, action, body, version, *, development, hosted_context
         raise StudyError("설문 상태가 변경되었습니다. 다시 시도해 주세요.", 409)
     token = str(uuid4())
     operation("claim", revision=row["revision"], token=token)
-    generalized = generalize_context(context) if hosted_context else None
-    presentations = presentations_for(row["group_id"], draft["profile"], context if development else generalized)
+    presentations = presentations_for(row["group_id"], draft["profile"], context_for_generation(context))
     if snapshot:
         general = next(item for item in snapshot["presentations"] if item["condition"] == "general")
         presentations = [general if item["condition"] == "general" else item for item in presentations]
-    if hosted_context and context and not generalized:
-        personal = next(item for item in presentations if item["condition"] == "personalized")
-        personal.update(fallback_used=True, generation_method="fallback", generation_status="unavailable",
-                        fallback_reason="context_not_generalized", context_status="not_applied")
     saved = operation("prepared", revision=row["revision"], token=token, snapshot={
         "fingerprint": input_fingerprint, "profile_fingerprint": profile_fingerprint, "context_used": bool(context),
         "consent_version": version, "consent_at": previous["consent_at"], "presentations": presentations,
